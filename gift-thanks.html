@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,900&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css?v=161" />
+  <style>#giftDl[hidden]{display:none}</style>
 </head>
 <body>
 
@@ -30,6 +31,7 @@
       <div class="ty-emoji" aria-hidden="true">🎁</div>
       <h1>Grazie! Your gift is on its way.</h1>
       <p>We’ve emailed the gift card to you — check your inbox (and spam, just in case), then forward it on to your lucky friend. 🤎</p>
+      <p><a class="btn btn-primary" id="giftDl" href="#" hidden>Download gift card (PDF)</a></p>
       <p class="ty-note"><strong>Can’t find it?</strong> Give it a minute, then message me on
         <a href="https://wa.me/353899525318" target="_blank" rel="noopener">WhatsApp</a> and I’ll resend it.</p>
       <p style="margin-top:1rem"><a href="index.html">Back to home</a></p>
@@ -38,6 +40,25 @@
 
   <script>
     var y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
+
+    /* Download button: appears once the card exists (a few seconds after paying). */
+    (function () {
+      var API = "https://tiramisu-lab.thetiramisulab.workers.dev";
+      var id = new URLSearchParams(location.search).get("session_id");
+      var btn = document.getElementById("giftDl");
+      if (!id || !btn) return;
+      var url = API + "/gift-card.pdf?session_id=" + encodeURIComponent(id);
+      var tries = 0;
+      (function check() {
+        fetch(url + "&check=1")
+          .then(function (r) { return r.ok ? r.json() : { ready: false }; })
+          .then(function (d) {
+            if (d && d.ready) { btn.href = url; btn.hidden = false; }
+            else if (++tries < 30) setTimeout(check, 2000);
+          })
+          .catch(function () { if (++tries < 30) setTimeout(check, 2000); });
+      })();
+    })();
   </script>
 </body>
 </html>
