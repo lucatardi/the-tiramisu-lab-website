@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,900&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css?v=161" />
+  <style>.hm-ctas{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.4rem}.hm-ctas .hm-cta{margin-top:0}.hm-xmas{background:#183A2A;box-shadow:0 8px 18px rgba(24,58,42,.28)}.hm-xmas:hover{background:#112C1F}.hm-xmas[hidden]{display:none}</style>
 </head>
 <body>
 
@@ -59,7 +60,12 @@
         <a class="hm-chip" href="https://www.google.com/maps?q=The+Tiramisu+Lab&amp;ftid=0xab023d0376020f97:0xf4049c100a7498ca" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span> <b>Google reviews</b></a>
         <h1>Artisanal Italian tiramisu, by the pot&nbsp;🤎</h1>
         <p class="hm-lead">Crafted from scratch with our own mascarpone and savoiardi biscuits.</p>
-        <a class="hm-cta" href="order.html">Order now</a>
+        <div class="hm-ctas">
+          <a class="hm-cta" href="order.html">Order now</a>
+          <!-- Christmas: shown until 25 December 2026 by the script just below -->
+          <a class="hm-cta hm-xmas" href="gift-card.html" id="xmasGift" hidden>🎄 Gift cards</a>
+        </div>
+        <script>if (new Date() < new Date(2026, 11, 26)) document.getElementById("xmasGift").hidden = false;</script>
       </div>
       <div class="hm-pots"><div class="hm-pots-in"><img src="images/pots-trio.png" alt="Classic, Pistachio and Biscoff tiramisù in their pots" width="815" height="638" />
           <a class="hm-float" href="order.html" id="nextAvail"><small>Earliest available</small><b data-next>See dates</b></a></div></div>
