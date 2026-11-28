@@ -272,7 +272,12 @@ if (orderForm) {
   /* Collection slots closed on particular days (by time label, e.g. "6pm"). */
   const closedSlots = {};
   const isSlotClosed = (iso, label) => !!iso && (closedSlots[iso] || []).indexOf(label) !== -1;
+  /* Days when the daytime times are handed over in Clongriffin instead of
+     St Stephen's Green (and nothing goes to the fridge there). */
+  const homeDays = new Set();
+  const isHomeDay = (iso) => !!iso && homeDays.has(iso);
   const officeLeft = (iso) => {
+    if (isHomeDay(iso)) return 0;
     if (officeCap == null) return null;
     return officeLeftMap[iso] != null ? officeLeftMap[iso] : officeCap;
   };
@@ -362,6 +367,7 @@ if (orderForm) {
       if (typeof data.officeCap === "number") officeCap = data.officeCap;
       if (data.officeLeft) Object.assign(officeLeftMap, data.officeLeft);
       if (data.closedSlots) Object.assign(closedSlots, data.closedSlots);
+      (data.homeDays || []).forEach((iso) => homeDays.add(iso));
     } catch (e) {
       /* fail open */
     }
@@ -411,6 +417,14 @@ if (orderForm) {
   };
   const slotTimes = (slot) =>
     (slot.times || []).map((v) => ({ value: v, label: toLabel(toMinutes(v)) }));
+  /* The times a pick-up point offers on a day: on a home day Clongriffin takes
+     the daytime times as well and St Stephen's Green has none. */
+  const slotTimesOn = (slot, iso) =>
+    !isHomeDay(iso)
+      ? slotTimes(slot)
+      : slot === SLOTS.evening
+      ? slotTimes(SLOTS.daytime).concat(slotTimes(SLOTS.evening))
+      : [];
 
   const selectedTime = () => {
     const r = orderForm.querySelector('input[name="time"]:checked');
@@ -584,7 +598,7 @@ if (orderForm) {
     const keep = selectedTime();
     const iso = selectedISO();
     /* Times closed for the chosen day are shown but can't be picked. */
-    const times = slotTimes(currentSlot()).map((t) => Object.assign(t, { shut: isSlotClosed(iso, t.label) }));
+    const times = slotTimesOn(currentSlot(), iso).map((t) => Object.assign(t, { shut: isSlotClosed(iso, t.label) }));
     const openTimes = times.filter((t) => !t.shut);
     /* If there's only one time, pre-select it so there's nothing to tap */
     const preselect = openTimes.length === 1 ? openTimes[0].value : openTimes.some((t) => t.value === keep) ? keep : "";
@@ -722,10 +736,11 @@ if (orderForm) {
     const off = iso ? officeLeft(iso) : null;
     const full = off != null && off < Math.max(1, cartUnits());
     /* A pick-up point is unavailable when every one of its times is closed that day. */
-    const allShut = (slot) => !!iso && slotTimes(slot).every((t) => isSlotClosed(iso, t.label));
+    const home = isHomeDay(iso);
+    const allShut = (slot) => !!iso && slotTimesOn(slot, iso).every((t) => isSlotClosed(iso, t.label));
     const dayShut = allShut(SLOTS.daytime);
     const eveShut = allShut(SLOTS.evening);
-    const dayOff = (full || dayShut) && !eveShut;
+    const dayOff = home || ((full || dayShut) && !eveShut);
     const eveOff = eveShut && !dayShut;
     day.disabled = dayOff;
     eve.disabled = eveOff;
@@ -917,6 +932,14 @@ if (orderForm) {
       dateInput.value = restored.date;
     }
     recalc();
+    /* A restored time that only exists on a home day can be ticked now. */
+    if (restored && restored.time && timeToggle && !selectedTime()) {
+      const inp = Array.from(timeToggle.querySelectorAll("input")).find((x) => x.value === restored.time && !x.disabled);
+      if (inp) {
+        inp.checked = true;
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
   });
 
   /* In Stripe mode, relabel the primary action + hide the WhatsApp note */
@@ -930,7 +953,7 @@ if (orderForm) {
   }
 
   /* For the page layout script: is this time closed on that day? */
-  orderForm.slotClosed = (iso, label) => isSlotClosed(iso, label);
+  orderForm.slotClosed = (iso, label, slot) => isSlotClosed(iso, label) || (slot === "daytime" && isHomeDay(iso));
 
   orderForm.validateCollection = () => {
     const okDate = validateDate(true);
@@ -1346,7 +1369,10 @@ if (orderForm) {
         prev.hidden = on;
         /* Grey the preview times that are closed on the chosen day. */
         prev.querySelectorAll("[data-t]").forEach((t) =>
-          t.classList.toggle("off", !!(form.slotClosed && form.slotClosed(dateInput.value, t.dataset.t)))
+          t.classList.toggle(
+            "off",
+            !!(form.slotClosed && form.slotClosed(dateInput.value, t.dataset.t, card.querySelector('input[name="slot"]').value))
+          )
         );
       }
     });
