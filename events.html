@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Special events — The Tiramisu Lab</title>
+  <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
+  <meta name="description" content="Tiramisù for parties, offices and weddings in Dublin. Tell us the day and how many you are, and we’ll come back with ideas and a price." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css?v=162" />
+  <style>
+    .ev-layout{max-width:560px;margin:0 auto}
+    .ev-layout[hidden]{display:none}
+    .ev-hero-img{display:block;width:min(78%,320px);height:auto;margin:1.1rem auto 0}
+    .ev-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:0 0 2.2rem}
+    .ev-kind{background:var(--white);border:1.5px solid var(--line);border-radius:14px;padding:.9rem .4rem .8rem;text-align:center}
+    .ev-kind b{display:block;font-family:var(--serif);font-weight:900;font-size:1.35rem;color:var(--cocoa);line-height:1.1}
+    .ev-kind span{display:block;margin-top:.3rem;font-weight:700;color:var(--cocoa);font-size:.95rem}
+    .ev-kind small{display:block;color:var(--muted);font-size:.8rem;margin-top:.1rem}
+    .ev-cal{background:var(--white);border:1.5px solid var(--line);border-radius:14px;padding:.8rem .7rem .7rem}
+    .ev-cal-h{display:flex;align-items:center;justify-content:space-between;margin:0 .2rem .6rem;font-weight:700;color:var(--cocoa)}
+    .ev-cal-h button{font:inherit;border:1.5px solid var(--line);background:var(--white);border-radius:999px;width:2.4rem;height:2.4rem;color:var(--cocoa);font-size:1.05rem;cursor:pointer;padding:0}
+    .ev-cal-h button:disabled{opacity:.3;cursor:default}
+    .ev-cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;text-align:center}
+    .ev-cal-g i{font-style:normal;font-size:.72rem;color:var(--muted);font-weight:700;padding-bottom:.2rem}
+    .ev-cal-g button{font:inherit;font-weight:700;aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--cocoa);font-size:.98rem;cursor:pointer;padding:0}
+    .ev-cal-g button:disabled{color:#cdbfa9;font-weight:400;cursor:default}
+    .ev-cal-g button.on{background:var(--cocoa);color:var(--cream)}
+    .ev-cal-g button:focus-visible,.ev-pills button:focus-visible,.ev-cal-h button:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+    .ev-pills{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem}
+    .ev-pills button{grid-column:span 2;font:inherit;font-weight:700;font-size:.98rem;padding:.7rem 0;border:1.5px solid var(--line);border-radius:999px;background:var(--white);color:var(--cocoa);cursor:pointer}
+    .ev-pills button:nth-child(n+4),.ev-pills.two button{grid-column:span 3}
+    .ev-pills button.on{background:var(--cocoa);border-color:var(--cocoa);color:var(--cream)}
+    textarea.ev-msg{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;font:inherit;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:10px;background:var(--white);color:var(--cocoa)}
+    textarea.ev-msg:focus{border-color:var(--caramel);outline:none;box-shadow:0 0 0 3px rgba(201,138,75,.18)}
+    .ev-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+    .ev-send{width:100%;justify-content:center;text-align:center}
+    .ev-layout .note{text-align:center;margin:.8rem 0 2.2rem}
+    .ev-done{background:var(--white);border:1.5px solid var(--line);border-radius:18px;padding:2rem 1.3rem;text-align:center;margin:0 0 2rem}
+    .ev-done .tick{width:3.4rem;height:3.4rem;border-radius:50%;background:var(--cocoa);color:var(--cream);font-size:1.6rem;line-height:3.4rem;margin:0 auto 1rem}
+    .ev-done h2{font-family:var(--serif);font-weight:900;font-size:1.9rem;margin:0 0 .5rem;color:var(--cocoa)}
+    .ev-done p{color:var(--muted);margin:0 0 1.4rem}
+    .ev-done .sum{background:var(--mascarpone);border-radius:12px;padding:.8rem 1rem;margin:0 0 1.4rem;font-weight:700;color:var(--cocoa)}
+    .ev-done .sum small{display:block;font-weight:400;color:var(--muted);margin-top:.15rem}
+    .ev-done .btn{width:100%;box-sizing:border-box;justify-content:center;text-align:center}
+  </style>
+</head>
+<body>
+
+  <!-- ============ Header ============ -->
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="The Tiramisu Lab — home">
+        <img class="brand-logo" src="images/logo.png" alt="The Tiramisu Lab" width="52" height="52" />
+      </a>
+      <a class="nav-ig nav-ig-mobile" href="https://instagram.com/the_tiramisulab" target="_blank" rel="noopener" aria-label="The Tiramisu Lab on Instagram">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5.5"/>
+          <circle cx="12" cy="12" r="4.2"/>
+          <circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+      <a class="nav-ig nav-ig-mobile" href="https://www.tiktok.com/@the_tiramisulab" target="_blank" rel="noopener" aria-label="The Tiramisu Lab on TikTok">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="numbers.html">Numbers</a></li>
+        <li><a href="order.html">Order</a></li>
+        <li><a href="gift-card.html">Gift card</a></li>
+        <li><a class="active" href="events.html">Special events</a></li>
+        <li class="nav-ig-item"><a class="nav-ig" href="https://instagram.com/the_tiramisulab" target="_blank" rel="noopener" aria-label="The Tiramisu Lab on Instagram">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5.5"/>
+            <circle cx="12" cy="12" r="4.2"/>
+            <circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/>
+          </svg>
+        </a></li>
+        <li class="nav-ig-item"><a class="nav-ig" href="https://www.tiktok.com/@the_tiramisulab" target="_blank" rel="noopener" aria-label="The Tiramisu Lab on TikTok">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+        </a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Parties · Offices · Weddings 🤎</p>
+      <h1>Tiramisù for your event</h1>
+      <p id="evSub">Tell us the day and how many you are. We’ll come back with ideas and a price.</p>
+      <img class="ev-hero-img" id="evImg" src="images/pots-trio.png" width="815" height="638" alt="" />
+    </div>
+  </section>
+
+  <!-- ============ Enquiry form ============ -->
+  <div class="wrap">
+    <form id="evForm" class="ev-layout" novalidate>
+
+      <div class="ev-kinds">
+        <div class="ev-kind"><b>50 ml</b><span>Mini</span><small>Two bites</small></div>
+        <div class="ev-kind"><b>230 ml</b><span>Pot</span><small>One each</small></div>
+        <div class="ev-kind"><b>5 L</b><span>Tray</span><small>To share</small></div>
+      </div>
+
+      <fieldset>
+        <legend>When is it?</legend>
+        <div class="ev-cal">
+          <div class="ev-cal-h"><button type="button" id="evPrev" aria-label="Previous month">‹</button><span id="evMonth" aria-live="polite"></span><button type="button" id="evNext" aria-label="Next month">›</button></div>
+          <div class="ev-cal-g" id="evGrid"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>How many guests?</legend>
+        <div class="ev-pills" id="evGuests"><button type="button">10–20</button><button type="button">20–50</button><button type="button">50–100</button><button type="button">100–200</button><button type="button">200+</button></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>What would you like?</legend>
+        <div class="ev-pills two" id="evWant"><button type="button" data-k="mini">Mini</button><button type="button" data-k="pots">Pots</button><button type="button" data-k="trays">Trays</button><button type="button" data-k="unsure">Not sure yet</button></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>A bit more <span style="font-weight:400;color:var(--muted)">(optional)</span></legend>
+        <div class="field">
+          <label for="evWhere">Where</label>
+          <input type="text" id="evWhere" autocomplete="off" placeholder="e.g. Dublin 2" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="evMessage">Anything else?</label>
+          <textarea id="evMessage" class="ev-msg" maxlength="1000" placeholder="Flavours, time, allergies…"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your details</legend>
+        <div class="field">
+          <label for="evName">Name</label>
+          <input type="text" id="evName" autocomplete="name" placeholder="e.g. Silenzio Bruno" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="evPhone">WhatsApp</label>
+          <div class="phone-group">
+            <select id="evCC" aria-label="Country code" autocomplete="tel-country-code">
+              <option value="+353" selected>🇮🇪 +353</option>
+              <option value="+44">🇬🇧 +44</option>
+              <option value="+1">🇺🇸 +1</option>
+              <option value="+61">🇦🇺 +61</option>
+              <option value="+43">🇦🇹 +43</option>
+              <option value="+32">🇧🇪 +32</option>
+              <option value="+55">🇧🇷 +55</option>
+              <option value="+1">🇨🇦 +1</option>
+              <option value="+86">🇨🇳 +86</option>
+              <option value="+420">🇨🇿 +420</option>
+              <option value="+45">🇩🇰 +45</option>
+              <option value="+358">🇫🇮 +358</option>
+              <option value="+33">🇫🇷 +33</option>
+              <option value="+49">🇩🇪 +49</option>
+              <option value="+30">🇬🇷 +30</option>
+              <option value="+36">🇭🇺 +36</option>
+              <option value="+91">🇮🇳 +91</option>
+              <option value="+39">🇮🇹 +39</option>
+              <option value="+371">🇱🇻 +371</option>
+              <option value="+370">🇱🇹 +370</option>
+              <option value="+52">🇲🇽 +52</option>
+              <option value="+31">🇳🇱 +31</option>
+              <option value="+64">🇳🇿 +64</option>
+              <option value="+234">🇳🇬 +234</option>
+              <option value="+47">🇳🇴 +47</option>
+              <option value="+48">🇵🇱 +48</option>
+              <option value="+351">🇵🇹 +351</option>
+              <option value="+40">🇷🇴 +40</option>
+              <option value="+34">🇪🇸 +34</option>
+              <option value="+46">🇸🇪 +46</option>
+              <option value="+41">🇨🇭 +41</option>
+              <option value="+90">🇹🇷 +90</option>
+              <option value="+380">🇺🇦 +380</option>
+              <option value="+971">🇦🇪 +971</option>
+            </select>
+            <input type="tel" id="evPhone" autocomplete="tel-national" inputmode="tel" placeholder="85 123 4567" maxlength="24" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="evEmail">Email</label>
+          <input type="email" id="evEmail" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120" />
+        </div>
+        <div class="ev-hp" aria-hidden="true"><label for="evSite">Website</label><input type="text" id="evSite" tabindex="-1" autocomplete="off" /></div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary ev-send" id="evSubmit">Send enquiry</button>
+      <p class="field-error" id="evError" hidden></p>
+      <p class="note">No payment now. We’ll reply by WhatsApp or email.</p>
+
+    </form>
+
+    <div class="ev-layout" id="evDone" hidden>
+      <div class="ev-done">
+        <div class="tick">✓</div>
+        <h2>Grazie!</h2>
+        <p>We’ve got your enquiry and we’ll be in touch soon.</p>
+        <div class="sum"><span id="evSumDate"></span><small id="evSumMore"></small></div>
+        <a class="btn btn-primary" href="index.html">Back to home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Footer ============ -->
+  <footer class="site-footer sec-drift" id="visit">
+    <div class="drift"><svg viewBox="0 0 1200 74" preserveAspectRatio="none" aria-hidden="true"><path fill="#FBF5EC" d="M0,0 H1200 V24 C1172,24 1167,58 1128,58 C1090,58 1085,28 1048,28 C1010,28 1005,64 962,64 C920,64 915,30 878,30 C848,30 843,48 814,48 C784,48 779,28 744,28 C702,28 696,56 656,56 C620,56 615,30 580,30 C548,30 543,52 512,52 C480,52 475,28 440,28 C398,28 392,62 350,62 C312,62 307,30 272,30 C242,30 237,48 208,48 C178,48 173,28 138,28 C96,28 90,58 50,58 C26,58 21,30 0,30 Z"/></svg></div>
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" style="color:var(--cream)">
+          <img class="brand-logo" src="images/logo.png" alt="The Tiramisu Lab" width="52" height="52" />
+        </a>
+        <p class="footer-tag" style="color:rgba(244,233,216,0.75)">
+          <strong style="color:var(--cream)">The Tiramisu Lab</strong><br>
+          Artisanal Italian tiramisu, by the pot&nbsp;🤎<br>
+          Pre-order &amp; collect · Dublin
+        </p>
+      </div>
+      <div>
+        <h4>Get in touch</h4>
+        <div class="contact-btns">
+          <a class="contact-btn" href="https://wa.me/353899525318" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.96-.27-.1-.47-.15-.67.15-.2.29-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.29-.02-.45.13-.6.13-.13.3-.35.44-.52.15-.17.2-.29.3-.49.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.57-.48-.5-.67-.5l-.57-.01c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.47 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.56-.34zM12.04 2.5c-5.24 0-9.5 4.26-9.5 9.5 0 1.67.44 3.3 1.27 4.74L2.5 21.5l4.9-1.28a9.46 9.46 0 0 0 4.63 1.18c5.24 0 9.5-4.26 9.5-9.5s-4.26-9.5-9.5-9.5zm0 17.4a7.9 7.9 0 0 1-4.02-1.1l-.29-.17-2.9.76.77-2.83-.19-.29a7.86 7.86 0 0 1-1.2-4.17 7.9 7.9 0 1 1 7.83 7.8z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+          <a class="contact-btn" href="mailto:info@thetiramisulab.ie">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+              <path d="m3.5 7 8.5 6 8.5-6"/>
+            </svg>
+            <span>Email</span>
+          </a>
+          <a class="contact-btn" href="https://instagram.com/the_tiramisulab" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5.5"/>
+              <circle cx="12" cy="12" r="4.2"/>
+              <circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>Instagram</span>
+          </a>
+          <a class="contact-btn" href="https://www.tiktok.com/@the_tiramisulab" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+            <span>TikTok</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© <span id="year"></span> The Tiramisu Lab. All rights reserved.</span>
+      <a href="privacy.html">Privacy</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var API = "https://tiramisu-lab.thetiramisulab.workers.dev";
+      var opened = Date.now();
+      var $ = function (id) { return document.getElementById(id); };
+      var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      var iso = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+
+      /* Calendar: any day from tomorrow, up to two years out. */
+      var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var first = new Date(today.getFullYear(), today.getMonth(), 1);
+      var last = new Date(today.getFullYear() + 2, today.getMonth(), 1);
+      var soon = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
+      var view = new Date(soon.getFullYear(), soon.getMonth(), 1), picked = ""; // opens on next month in a month's last week
+      function draw() {
+        var y = view.getFullYear(), m = view.getMonth();
+        $("evMonth").textContent = MONTHS[m] + " " + y;
+        $("evPrev").disabled = view <= first;
+        $("evNext").disabled = view >= last;
+        var h = "<i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>";
+        var lead = (new Date(y, m, 1).getDay() + 6) % 7;
+        for (var i = 0; i < lead; i++) h += "<span></span>";
+        var n = new Date(y, m + 1, 0).getDate();
+        for (var d = 1; d <= n; d++) {
+          var dt = new Date(y, m, d), v = iso(dt);
+          h += '<button type="button" data-d="' + v + '"' + (dt <= today ? " disabled" : "") + (v === picked ? ' class="on" aria-pressed="true"' : "") + ">" + d + "</button>";
+        }
+        $("evGrid").innerHTML = h;
+      }
+      $("evPrev").addEventListener("click", function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); });
+      $("evNext").addEventListener("click", function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); });
+      $("evGrid").addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-d]");
+        if (!b || b.disabled) return;
+        picked = b.getAttribute("data-d"); setErr(""); draw();
+      });
+      draw();
+
+      /* Guests: one. What would you like: any, but "Not sure yet" stands alone. */
+      var guests = "";
+      $("evGuests").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        guests = b.textContent;
+        var all = this.querySelectorAll("button");
+        for (var i = 0; i < all.length; i++) all[i].classList.toggle("on", all[i] === b);
+        setErr("");
+      });
+      $("evWant").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        var all = this.querySelectorAll("button"), unsure = b.getAttribute("data-k") === "unsure";
+        var on = !b.classList.contains("on");
+        for (var i = 0; i < all.length; i++) {
+          var u = all[i].getAttribute("data-k") === "unsure";
+          if (all[i] === b) all[i].classList.toggle("on", on);
+          else if (on && (unsure || u)) all[i].classList.remove("on");
+        }
+      });
+      function kinds() {
+        var out = [], all = $("evWant").querySelectorAll("button.on");
+        for (var i = 0; i < all.length; i++) out.push(all[i].getAttribute("data-k"));
+        return out;
+      }
+      function kindNames() {
+        var out = [], all = $("evWant").querySelectorAll("button.on");
+        for (var i = 0; i < all.length; i++) out.push(all[i].textContent);
+        return out.join(", ");
+      }
+
+      var errEl = $("evError"), submit = $("evSubmit");
+      var setErr = function (m) { errEl.hidden = !m; errEl.textContent = m || ""; };
+      var busy = function (b) { submit.disabled = b; submit.textContent = b ? "Sending…" : "Send enquiry"; };
+      var fail = function (m, el) { setErr(m); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); if (el.focus) el.focus({ preventScroll: true }); } };
+
+      $("evForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("evName").value.trim(), local = $("evPhone").value.trim(), email = $("evEmail").value.trim();
+        if (!picked) return fail("Please pick the day.", $("evGrid"));
+        if (!guests) return fail("Please pick how many guests.", $("evGuests"));
+        if (name.length < 2) return fail("Please add your name.", $("evName"));
+        if (local.replace(/\D/g, "").length < 7) return fail("Please add your WhatsApp number.", $("evPhone"));
+        var phone = $("evCC").value + " " + local; // stored like the order form: "+353 85 123 4567"
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please add your email.", $("evEmail"));
+        setErr("");
+        busy(true);
+        fetch(API + "/event-enquiry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            date: picked, guests: guests, kinds: kinds(),
+            where: $("evWhere").value.trim(), message: $("evMessage").value.trim(),
+            name: name, phone: phone, email: email,
+            website: $("evSite").value, t: Date.now() - opened,
+          }),
+        })
+          .then(function (r) { if (!r.ok) throw new Error("send"); return r.json(); })
+          .then(function (d) {
+            if (!d.ok) throw new Error("send");
+            var p = picked.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]);
+            $("evSumDate").textContent = DAYS[dt.getDay()] + " " + dt.getDate() + " " + MONTHS[dt.getMonth()] + (dt.getFullYear() !== today.getFullYear() ? " " + dt.getFullYear() : "");
+            $("evSumMore").textContent = guests + " guests" + (kindNames() ? " · " + kindNames() : "");
+            $("evForm").hidden = true; $("evSub").hidden = true; $("evImg").hidden = true;
+            $("evDone").hidden = false;
+            window.scrollTo(0, 0);
+          })
+          .catch(function () { busy(false); setErr("Sorry, that didn’t send. Please try again, or message us on WhatsApp."); });
+      });
+
+      var t = document.querySelector(".nav-toggle"), links = document.querySelector(".nav-links");
+      if (t && links) t.addEventListener("click", function () {
+        var open = links.classList.toggle("open");
+        t.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      var y = $("year"); if (y) y.textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
