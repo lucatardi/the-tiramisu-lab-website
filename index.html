@@ -14,6 +14,23 @@
 
   <link rel="stylesheet" href="styles.css?v=162" />
   <style>.hm-ctas{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.4rem}.hm-ctas .hm-cta{margin-top:0}.hm-xmas{background:#183A2A;box-shadow:0 8px 18px rgba(24,58,42,.28)}.hm-xmas:hover{background:#112C1F}.hm-xmas[hidden]{display:none}</style>
+  <style>
+    /* Special events banner (home page only) */
+    .hm-ev{display:flex;align-items:center;gap:1.1rem;margin-top:2.2rem;padding:1.1rem 1.3rem;border-radius:20px;background:var(--espresso);color:var(--cream);text-decoration:none}
+    .hm-ev-i{flex:none;width:52px;height:52px;border-radius:16px;background:rgba(244,233,216,.12);display:grid;place-items:center;font-size:1.6rem}
+    .hm-ev-t{flex:1;min-width:0}
+    .hm-ev-t small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+    .hm-ev-t b{display:block;font-family:var(--serif);font-weight:600;font-size:1.45rem;line-height:1.2;margin-top:.15rem}
+    .hm-ev-go{flex:none;background:var(--cream);color:var(--espresso);font-weight:800;font-size:.95rem;padding:.7rem 1.1rem;border-radius:12px;white-space:nowrap}
+    .hm-ev-go::after{content:" →"}
+    .hm-ev:hover .hm-ev-go{background:var(--white)}
+    @media (max-width:560px){
+      .hm-ev{flex-wrap:wrap;gap:.8rem .9rem;padding:1rem;margin-top:1.6rem}
+      .hm-ev-i{width:44px;height:44px;border-radius:14px;font-size:1.35rem}
+      .hm-ev-t b{font-size:1.25rem}
+      .hm-ev-go{flex:1 1 100%;text-align:center}
+    }
+  </style>
 </head>
 <body>
 
@@ -130,6 +147,14 @@
         <div class="hm-tick"><span aria-hidden="true">✓</span><div>Moka-brewed espresso<em>Instant coffee</em></div></div>
         <div class="hm-tick"><span aria-hidden="true">✓</span><div>Set with technique, nothing artificial<em>Gelatine and stabilisers</em></div></div>
       </div>
+    </div>
+    <!-- Special events -->
+    <div class="wrap">
+      <a class="hm-ev" id="events" href="events.html">
+        <span class="hm-ev-i" aria-hidden="true">🥂</span>
+        <span class="hm-ev-t"><small>Parties · Offices · Weddings</small><b>Tiramisù for your event</b></span>
+        <span class="hm-ev-go">Tell us about it</span>
+      </a>
     </div>
   </section>
 
