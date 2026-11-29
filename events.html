@@ -15,7 +15,10 @@
   <style>
     .ev-layout{max-width:560px;margin:0 auto}
     .ev-layout[hidden]{display:none}
-    .ev-hero-img{display:block;width:min(78%,320px);height:auto;margin:1.1rem auto 0}
+    .ev-shot{position:relative;width:min(100%,440px);margin:1.4rem auto 0;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(42,21,5,.18)}
+    .ev-shot[hidden]{display:none}
+    .ev-shot img{display:block;width:100%;height:auto}
+    .ev-shot figcaption{position:absolute;left:.7rem;bottom:.7rem;background:rgba(42,21,5,.82);color:var(--cream);font-size:.8rem;font-weight:700;padding:.35rem .7rem;border-radius:999px}
     .ev-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:0 0 2.2rem}
     .ev-kind{background:var(--white);border:1.5px solid var(--line);border-radius:14px;padding:.9rem .4rem .8rem;text-align:center}
     .ev-kind b{display:block;font-family:var(--serif);font-weight:900;font-size:1.35rem;color:var(--cocoa);line-height:1.1}
@@ -93,7 +96,10 @@
       <p class="eyebrow">Parties · Offices · Weddings 🤎</p>
       <h1>Tiramisù for your event</h1>
       <p id="evSub">Tell us the day and how many you are. We’ll come back with ideas and a price.</p>
-      <img class="ev-hero-img" id="evImg" src="images/pots-trio.png" width="815" height="638" alt="" />
+      <figure class="ev-shot" id="evImg">
+        <img src="images/event-display.jpg" width="1000" height="1017" alt="A pyramid of mini tiramisù pots on a wooden stand at an event" />
+        <figcaption>Company event · 200 minis</figcaption>
+      </figure>
     </div>
   </section>
 
