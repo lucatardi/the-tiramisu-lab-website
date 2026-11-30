@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gift a tiramisù — The Tiramisu Lab</title>
+  <title>Gift a tiramisu — The Tiramisu Lab</title>
   <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
-  <meta name="description" content="Give the gift of tiramisù. Choose an amount, add a message, and we’ll email you a Tiramisu Lab gift card to pass on." />
+  <meta name="description" content="Give the gift of tiramisu. Choose an amount, add a message, and we’ll email you a Tiramisu Lab gift card to pass on." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=162" />
+  <link rel="stylesheet" href="styles.css?v=163" />
   <style>
     .gift-layout{max-width:560px;margin:0 auto}
     .cust{position:relative}
@@ -81,7 +81,7 @@
   <section class="page-hero">
     <div class="wrap">
       <p class="eyebrow" id="giftEyebrow">Treat someone 🤎</p>
-      <h1 id="giftTitle">Gift a tiramisù</h1>
+      <h1 id="giftTitle">Gift a tiramisu</h1>
       <p id="giftSub">Choose an amount, add a little message, and we’ll email you a gift card to pass on.</p>
     </div>
   </section>
@@ -121,7 +121,7 @@
         </div>
         <div class="field">
           <label for="giftMessage">A little message</label>
-          <textarea id="giftMessage" class="gift-msg" maxlength="300" placeholder="Life’s short — eat the tiramisù 🤎"></textarea>
+          <textarea id="giftMessage" class="gift-msg" maxlength="300" placeholder="Life’s short — eat the tiramisu 🤎"></textarea>
         </div>
       </fieldset>
 
@@ -201,7 +201,7 @@
         if (v < MIN || v > MAX) {
           ex.innerHTML =
             '<p class="ex-main">' +
-            (v > MAX ? "The most we can gift is " + money(MAX) + "." : v > 0 ? "Minimum gift is " + money(MIN) + " (one tiramisù)." : "Enter an amount to gift.") +
+            (v > MAX ? "The most we can gift is " + money(MAX) + "." : v > 0 ? "Minimum gift is " + money(MIN) + " (one tiramisu)." : "Enter an amount to gift.") +
             "</p>";
           return;
         }
@@ -211,7 +211,7 @@
         if (n > 8) pots += "…";
         ex.innerHTML =
           '<div class="ex-pots">' + pots.trim() + "</div>" +
-          '<p class="ex-main">That’s about <b>' + n + " tiramisù" + (n === 1 ? "" : "s") + "</b> to enjoy</p>" +
+          '<p class="ex-main">That’s about <b>' + n + " tiramisu" + (n === 1 ? "" : "s") + "</b> to enjoy</p>" +
           '<p class="ex-sub">' + n + " Classic (" + money(n * CLASSIC) + ") — or mix in Pistachio · Biscoff · Nutella · KitKat at €7.50 each</p>";
       }
       /* Quick amounts: tap one to fill the box; typing your own un-picks them. */
@@ -233,7 +233,7 @@
       if (xmasOn) {
         design.hidden = false;
         document.getElementById("giftEyebrow").textContent = "Christmas 🎄";
-        document.getElementById("giftTitle").textContent = "Give tiramisù this Christmas";
+        document.getElementById("giftTitle").textContent = "Give tiramisu this Christmas";
         document.getElementById("giftSub").textContent = "A gift card in your inbox straight away. They pick the day.";
         var opts = design.querySelectorAll("input");
         var markDesign = function () {

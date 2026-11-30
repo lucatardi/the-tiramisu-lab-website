@@ -637,7 +637,7 @@ if (orderForm) {
     contactName().length > 0 && contactLocal().replace(/\D/g, "").length >= 7;
 
   /* ---- "Toast" mode ----
-     Colleagues at Toast put "Toast"/"Toaster" in their name. Their tiramisù is
+     Colleagues at Toast put "Toast"/"Toaster" in their name. Their tiramisu is
      left in the Local fridge for collection at St Stephen's Green, so there's no
      pick-up time or place to choose — we lock the location to daytime (St
      Stephen's Green) and disable both the place and time fields, showing a note
@@ -646,7 +646,7 @@ if (orderForm) {
   const isToaster = () => /toast/i.test(contactName());
   const SLOT_HINT_DEFAULT = "";
   const SLOT_HINT_TOASTER =
-    "Your tiramisù will be ready to be collected waiting for you in the fridge in the mini kitchen on the third floor.";
+    "Your tiramisu will be ready to be collected waiting for you in the fridge in the mini kitchen on the third floor.";
   function applyToaster() {
     const on = isToaster();
 
@@ -680,7 +680,7 @@ if (orderForm) {
           note.id = "toasterNote";
           note.className = "hint toaster-note";
           note.textContent =
-            "🧊 The tiramisù will be in the fridge in the mini kitchen on the third floor waiting for you to be collected.";
+            "🧊 The tiramisu will be in the fridge in the mini kitchen on the third floor waiting for you to be collected.";
           field.appendChild(note);
         }
         note.hidden = !on;
@@ -1089,7 +1089,7 @@ if (orderForm) {
     }
 
     /* Cooler bags: hidden for gift boxes; the label follows the cart
-       (7 tiramisù = 2 bags). */
+       (7 tiramisu = 2 bags). */
     if (coolerOpt) {
       const bags = cartCoolerBags();
       coolerOpt.hidden = boxOn;
@@ -1331,7 +1331,7 @@ if (orderForm) {
 
 /* ===========================================================
    Order page layout: one page. On a phone a bottom bar keeps the total in
-   reach; its button points at the first thing still missing (a tiramisù, a
+   reach; its button points at the first thing still missing (a tiramisu, a
    day, a time, your details) and turns into the pay button once the order is
    complete. Reads the form's own state only — all order rules live in the
    block above.
@@ -1422,7 +1422,7 @@ if (orderForm) {
   /* The first thing the order still needs, or "" when it's ready to pay. */
   const missing = () =>
     !pots() ? "pots" : !dateInput.value ? "date" : !timeOff() && !timeInput() ? "time" : !contactOk() ? "contact" : "";
-  const LABEL = { pots: "Add a tiramisù", date: "Choose a day ↓", time: "Choose a time ↓", contact: "Your details ↓" };
+  const LABEL = { pots: "Add a tiramisu", date: "Choose a day ↓", time: "Choose a time ↓", contact: "Your details ↓" };
 
   function sync() {
     placeTimes();
@@ -1438,7 +1438,7 @@ if (orderForm) {
       }`;
     cutIncl.hidden = !(giftOpt && !giftOpt.hidden && giftOpt.classList.contains("on"));
     barTotal.textContent = total.textContent;
-    barSub.textContent = w || `${n} tiramisù`;
+    barSub.textContent = w || `${n} tiramisu`;
     const m = missing();
     barNext.textContent = m ? LABEL[m] : submitBtn.textContent;
     barNext.disabled = m === "pots" || (!m && submitBtn.disabled);
@@ -1531,17 +1531,31 @@ if (orderForm) {
         tyMaps.href = data.maps;
         tyMaps.hidden = false;
       }
+      /* What happens next. A fridge order has its own steps; a returning
+         customer (data.returning) knows them, so gets one line instead. */
+      const tyNote = document.getElementById("tyNote");
+      const tyNext = document.getElementById("tyNext");
+      const tySteps = document.getElementById("tySteps");
+      const firstName = data.name ? data.name.split(" ")[0] : "";
       if (data.fridge) {
-        const tyNote = document.getElementById("tyNote");
-        if (tyNote)
-          tyNote.innerHTML =
-            "🧊 It’ll be waiting for you in the fridge in the mini kitchen on the third floor — ready whenever you are on the day. 🤎";
+        if (tySteps)
+          tySteps.innerHTML =
+            "<li>We’ll confirm on WhatsApp.</li><li>On the day we’ll message you when it’s in the fridge.</li><li>Pick it up whenever you like that day.</li>";
+        if (tyNote) tyNote.hidden = true; // "Where" already says it
       }
-      if (data.name)
-        setText(
-          "tyHeading",
-          "Grazie, " + data.name.split(" ")[0] + "! Your tiramisu is booked."
-        );
+      if (data.returning) {
+        if (tyNext) tyNext.hidden = true;
+        const tyLead = document.getElementById("tyLead");
+        if (tyLead) tyLead.hidden = true;
+        if (tyNote) tyNote.hidden = false;
+        if (tyNote)
+          tyNote.textContent = data.fridge
+            ? "We’ll message you on the day, when it’s in the fridge. 🤎"
+            : "We’ll send your reminder on the day. See you on " + (data.dateLabel || "the day") + (data.time ? " at " + data.time : "") + ". 🤎";
+        setText("tyHeading", "Welcome back" + (firstName ? ", " + firstName : "") + "! Your tiramisu is booked.");
+      } else if (firstName) {
+        setText("tyHeading", "Grazie, " + firstName + "! Your tiramisu is booked.");
+      }
       showTy("tyPaid");
     })
     .catch(() => showTy("tyError"));
