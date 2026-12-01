@@ -127,7 +127,8 @@
       function sync() { btn.disabled = !ok(); }
       /* "+353 85 123 4567" → country code + local number. */
       function setPhone(p) {
-        p = String(p || "").trim();
+        /* Without the invisible marks of a number pasted from Contacts. */
+        p = String(p || "").replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "").replace(/[\u00A0\u2007\u202F]/g, " ").trim();
         if (p.charAt(0) === "+") {
           var best = "";
           [].forEach.call(cc.options, function (o) { if (p.indexOf(o.value) === 0 && o.value.length > best.length) best = o.value; });
