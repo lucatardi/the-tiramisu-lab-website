@@ -25,11 +25,20 @@
     .fc-btns{display:flex;gap:.6rem;margin:1.1rem 0 0}
     .fc-btns .btn{flex:1;margin:0;padding-left:.6rem;padding-right:.6rem;justify-content:center;text-align:center}
     .fc .btn-ghost{background:transparent;color:#2A1505;box-shadow:inset 0 0 0 2px rgba(42,21,5,.25)}
-    .fc-gift{margin:1.1rem 0 0;text-align:left;background:#fff;border-radius:16px;padding:1rem;box-shadow:0 6px 18px rgba(42,21,5,.08)}
-    .fc-gift label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7A6553;margin:0 0 .7rem}
-    .fc-gift input,.fc-gift textarea{display:block;width:100%;box-sizing:border-box;margin:.3rem 0 0;padding:.7rem .8rem;border:1.5px solid rgba(122,101,83,.3);border-radius:10px;font:inherit;font-size:1rem;font-weight:400;letter-spacing:0;text-transform:none;color:#2A1505;background:#FBF5EC}
-    .fc-gift textarea{resize:none}
-    .fc-gift .btn{width:100%;margin:.3rem 0 0;justify-content:center;text-align:center}
+    .fc-gift{margin:1.1rem 0 0}
+    .fc-gift .btn{width:100%;margin:0;justify-content:center;text-align:center}
+    /* Writing on the card: text fields that sit exactly where the words go. */
+    .fc-box{position:relative}
+    .fc-ed{position:absolute;top:0;left:0;right:0;bottom:0}
+    .fc-f{position:absolute;display:flex;justify-content:center;align-items:center;white-space:pre;color:var(--c,#FBF5EC);border-radius:.4em;outline:1.5px dashed transparent;outline-offset:1px;font-family:'DM Sans',Arial,sans-serif;font-weight:400;cursor:text}
+    .fc-ed .fc-f input,.fc-ed textarea.fc-f{-webkit-appearance:none;appearance:none;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font:inherit;line-height:inherit;letter-spacing:0;caret-color:#E8C888;resize:none;overflow:hidden;text-align:left}
+    .fc-ed .fc-f input{height:100%;outline:0}
+    .fc-ed textarea.fc-f{display:block;color:var(--c,#E8C888);white-space:pre-wrap;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:900;font-variation-settings:"opsz" 40;border-radius:.4em;outline:1.5px dashed transparent;outline-offset:1px}
+    .fc-ed .fc-f::placeholder,.fc-ed .fc-f ::placeholder{color:inherit;opacity:.6}
+    .fc-ed .fc-for{font-weight:700}
+    .fc-ed .fc-f.is-empty{outline-color:var(--o,rgba(232,200,136,.6))}
+    .fc-ed .fc-f.is-focus{outline-color:var(--o,rgba(232,200,136,.6));outline-style:solid}
+    .fc-ed .fc-f.is-set,.fc-ed textarea.fc-f.is-set{color:transparent}
     .fc-note{margin:1rem 0 0;font-size:.95rem}
     .fc-pick{display:flex;gap:.4rem;margin:0 0 .9rem;padding:.25rem;border-radius:12px;background:#F3E7D0}
     .fc-pick button{flex:1;border:0;border-radius:9px;padding:.6rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:#7A6553;background:transparent;cursor:pointer}
@@ -51,7 +60,14 @@
 
       <!-- state: a real card -->
       <div id="fcCard" hidden>
-        <img class="fc-img" id="fcImg" alt="A card for one free Classic tiramisu" width="1080" height="1350" />
+        <div class="fc-box" id="fcBox">
+          <img class="fc-img" id="fcImg" alt="A card for one free Classic tiramisu" width="1080" height="1350" />
+          <div class="fc-ed" id="fcEd" hidden>
+            <div class="fc-f fc-for" id="fcForRow"><span>For </span><input type="text" id="fcFor" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="name" aria-label="For" /></div>
+            <textarea class="fc-f fc-msg" id="fcMsg" rows="1" maxlength="90" enterkeyhint="next" placeholder="Add a message" aria-label="Message"></textarea>
+            <div class="fc-f fc-from" id="fcFromRow"><span>from </span><input type="text" id="fcFrom" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="your name" aria-label="From" /></div>
+          </div>
+        </div>
         <div id="fcLive">
           <div class="fc-btns">
             <button type="button" class="btn btn-primary" id="fcGive">Give it to someone</button>
@@ -62,9 +78,6 @@
               <button type="button" data-d="">Classic</button>
               <button type="button" data-d="xmas">Christmas 🎄</button>
             </div>
-            <label>For<input type="text" id="fcFor" maxlength="24" autocomplete="off" /></label>
-            <label>Message<textarea id="fcMsg" rows="2" maxlength="90"></textarea></label>
-            <label>From<input type="text" id="fcFrom" maxlength="24" autocomplete="off" /></label>
             <button type="button" class="btn btn-primary" id="fcShare">Share the card</button>
           </div>
         </div>
@@ -85,8 +98,8 @@
 <script>
 /* The free-tiramisu card: one free Classic, earned with a full tiramisu card.
    The code comes after the # in the link. The card is drawn here, in the
-   browser; a name or message typed below goes on the picture only and is
-   never sent anywhere. The back end is asked one thing: is this a real code,
+   browser; a name or message is typed straight onto the card, goes on the
+   picture only and is never sent anywhere. The back end is asked one thing: is this a real code,
    and has it been used (it also says if we sent it as a Christmas card, and
    the name and message we wrote on it, if any).
    Two looks, Classic and Christmas; whoever passes the card on can switch. */
@@ -101,6 +114,16 @@
   var BERRY = "#C2332B", TIRA = "#F5E8CC";
   var design = new URLSearchParams(location.search).get("d") === "xmas" ? "xmas" : "";
   var ours = false; // a card we made for someone (not one earned with a full tiramisu card)
+  /* Writing on the card ("Give it to someone"): edit = the card shows its three
+     lines (for, message, from) as text fields in place; focus = the one being
+     typed in, which the picture leaves to the field itself. */
+  var edit = false, focus = "", lay = null, domN = 1, u = 1;
+  var SANS = "'DM Sans', Arial, sans-serif", SERIF = "Fraunces, Georgia, serif";
+  var FONT = { "for": "700 46px " + SANS, msg: "italic 900 40px " + SERIF, from: "400 32px " + SANS };
+  var box = $("fcBox");
+  cv.className = "fc-img"; cv.hidden = true; box.insertBefore(cv, $("fcImg"));
+  /* iPhone zooms the page when a small text field is tapped: not here. */
+  if (/iP(hone|ad|od)/.test(navigator.userAgent)) { var vp = document.querySelector('meta[name="viewport"]'); if (vp) vp.content += ", maximum-scale=1"; }
   var today = new Date(), season = (today.getMonth() === 11 && today.getDate() <= 25) || (today.getMonth() === 10 && today.getDate() >= 15);
 
   function spaced(t, cx, y, gap) { // letter-spaced, centred
@@ -119,9 +142,43 @@
     if (out.length > lines) { out = out.slice(0, lines); out[lines - 1] = out[lines - 1].replace(/.{0,2}$/, "…"); }
     return out;
   }
+  /* For / message / from: the same lines on both looks. While the card is
+     being written on, every line keeps its place even when empty. */
+  function words(y, maxW, msgCol, fromA, who, msg, from) {
+    var L = { w: maxW, msgCol: msgCol, fromA: fromA };
+    if (edit || who) {
+      L["for"] = y;
+      if (who && focus !== "fcFor") { x.fillStyle = CREAM; x.font = FONT["for"]; x.fillText("For " + who, W / 2, y); }
+      y += 74;
+    }
+    if (edit || msg) {
+      /* the quote marks hang outside the lines, so the words sit exactly where
+         they were typed */
+      x.font = FONT.msg;
+      var lines = msg ? wrap(msg, maxW, 3) : [], n = Math.max(1, lines.length);
+      if (focus === "fcMsg") n = Math.max(n, Math.min(3, domN));
+      L.msg = y; L.n = n;
+      if (focus !== "fcMsg") {
+        x.fillStyle = msgCol;
+        lines.forEach(function (l, i) {
+          var yy = y + i * 54, half = x.measureText(l).width / 2;
+          x.fillText(l, W / 2, yy);
+          if (i === 0) { x.textAlign = "right"; x.fillText("“", W / 2 - half, yy); }
+          if (i === lines.length - 1) { x.textAlign = "left"; x.fillText("”", W / 2 + half, yy); }
+          x.textAlign = "center";
+        });
+      }
+      y += n * 54 + 14;
+    }
+    if (edit || from) {
+      L.from = y;
+      if (from && focus !== "fcFrom") { x.fillStyle = CREAM; x.globalAlpha = fromA; x.font = FONT.from; x.fillText("from " + from, W / 2, y); x.globalAlpha = 1; }
+    }
+    return L;
+  }
   function draw() {
     var who = $("fcFor").value.trim(), msg = $("fcMsg").value.trim(), from = $("fcFrom").value.trim();
-    var gift = !!(who || msg || from);
+    var gift = edit || !!(who || msg || from);
     if (design === "xmas") return drawXmas(who, msg, from, gift);
     x.globalAlpha = 1; x.fillStyle = INK; x.fillRect(0, 0, W, H);
     x.strokeStyle = GOLD; x.lineWidth = 3; x.strokeRect(44, 44, W - 88, H - 88);
@@ -138,14 +195,7 @@
       if (logo) x.drawImage(logo, W / 2 - 80, 78, 160, 160);
       x.fillStyle = GOLD; x.font = "500 28px " + sans; spaced("A GIFT FOR YOU", W / 2, 300, 9);
       x.fillStyle = CREAM; x.font = "900 112px " + serif; x.fillText("One free", W / 2, 430); x.fillText("tiramisu", W / 2, 542);
-      var y = 640;
-      if (who) { x.fillStyle = CREAM; x.font = "700 46px " + sans; x.fillText("For " + who, W / 2, y); y += 74; }
-      if (msg) {
-        x.fillStyle = GOLD; x.font = "italic 900 40px " + serif;
-        wrap("“" + msg + "”", 820, 3).forEach(function (l) { x.fillText(l, W / 2, y); y += 54; });
-        y += 14;
-      }
-      if (from) { x.fillStyle = CREAM; x.globalAlpha = 0.7; x.font = "400 32px " + sans; x.fillText("from " + from, W / 2, y); x.globalAlpha = 1; }
+      lay = words(640, 820, GOLD, 0.7, who, msg, from);
     }
     x.fillStyle = BOX; x.fillRect(140, 948, W - 280, 176);
     foot(gift, "rgba(58,30,10,.72)");
@@ -166,7 +216,45 @@
       x.fillStyle = GOLD; x.font = "700 78px " + sans; spaced("ALREADY USED", 0, 28, 6);
       x.restore();
     }
-    $("fcImg").src = cv.toDataURL("image/png");
+    if (edit) place(); else $("fcImg").src = cv.toDataURL("image/png");
+  }
+
+  /* ---- the text fields on the card: put each one exactly on its line ---- */
+  function base(font, lh) { // where the baseline falls inside a line box of height lh
+    x.font = font; var m = x.measureText("Hg"), a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+    if (!(a > 0)) { var f = parseFloat(font.match(/(\d+)px/)[1]); a = f * 0.98; d = f * 0.28; }
+    return (lh - (a + d)) / 2 + a;
+  }
+  function px(v) { return (v * u).toFixed(2) + "px"; }
+  function fit(id, font) { // a name field as wide as its words, so "For " + name stays centred
+    var el = $(id); x.font = font; el.style.width = px(x.measureText(el.value || el.placeholder).width + 4);
+  }
+  function place() {
+    var L = lay; if (!L) return;
+    u = box.clientWidth / W;
+    x.font = FONT.msg; var q = x.measureText("“").width;
+    [["fcForRow", "for", 60, 46, 1], ["fcMsg", "msg", 54, 40, L.n], ["fcFromRow", "from", 42, 32, 1]].forEach(function (r) {
+      var el = $(r[0]), s = el.style, f = el.tagName === "TEXTAREA" ? el : el.querySelector("input");
+      /* the message box is as wide as the lines plus room for the quote marks;
+         a name sits in a pill that grows with it */
+      var w = L.w + 2 * q;
+      if (f !== el) { x.font = FONT[r[1]]; w = Math.min(w, Math.max(420, x.measureText((r[1] === "for" ? "For " : "from ") + (f.value || f.placeholder)).width + 90)); }
+      s.top = px(L[r[1]] - base(FONT[r[1]], r[2])); s.height = px(r[2] * r[4]);
+      s.left = px((W - w) / 2); s.width = px(w); s.fontSize = px(r[3]); s.lineHeight = px(r[2]);
+      el.classList.toggle("is-focus", focus === f.id);
+      el.classList.toggle("is-empty", !f.value.trim() && focus !== f.id);
+      el.classList.toggle("is-set", !!f.value.trim() && focus !== f.id);
+    });
+    $("fcMsg").style.padding = "0 " + px(q);
+    var xm = design === "xmas";
+    $("fcEd").style.setProperty("--o", xm ? "rgba(251,245,236,.6)" : "rgba(232,200,136,.6)");
+    $("fcMsg").style.setProperty("--c", L.msgCol);
+    $("fcFromRow").style.setProperty("--c", "rgba(251,245,236," + L.fromA + ")");
+    fit("fcFor", FONT["for"]); fit("fcFrom", FONT.from);
+  }
+  function msgLines() { // how many lines the message takes in its field right now
+    var ta = $("fcMsg"), h = ta.style.height; ta.style.height = "0px";
+    var n = Math.max(1, Math.round(ta.scrollHeight / (54 * u))); ta.style.height = h; return n;
   }
 
   /* ---- the Christmas look ("candy cane", same as the Christmas gift card):
@@ -214,14 +302,7 @@
       x.fillStyle = CREAM; x.font = "italic 900 92px " + serif; x.fillText("Merry Christmas", W / 2, 404);
       x.fillStyle = GOLD; x.font = "500 26px " + sans; spaced("A GIFT FOR YOU", W / 2, 462, 9);
       x.fillStyle = CREAM; x.font = "900 84px " + serif; x.fillText("One free tiramisu", W / 2, 566);
-      var y = 660;
-      if (who) { x.fillStyle = CREAM; x.font = "700 46px " + sans; x.fillText("For " + who, W / 2, y); y += 74; }
-      if (msg) {
-        x.fillStyle = TIRA; x.font = "italic 900 40px " + serif;
-        wrap("“" + msg + "”", 740, 3).forEach(function (l) { x.fillText(l, W / 2, y); y += 54; });
-        y += 14;
-      }
-      if (from) { x.fillStyle = CREAM; x.globalAlpha = 0.75; x.font = "400 32px " + sans; x.fillText("from " + from, W / 2, y); x.globalAlpha = 1; }
+      lay = words(660, 740, TIRA, 0.75, who, msg, from);
     }
     /* The code, on a ticket. */
     x.fillStyle = CREAM; x.fillRect(140, 948, W - 280, 176);
@@ -259,6 +340,8 @@
 
   $("fcGive").addEventListener("click", function () {
     $("fcGift").hidden = false; this.parentNode.hidden = true;
+    edit = true; $("fcImg").hidden = true; cv.hidden = false; $("fcEd").hidden = false;
+    draw();
     $("fcFor").focus();
   });
   function pick() { [].forEach.call($("fcPick").children, function (b) { b.classList.toggle("on", b.getAttribute("data-d") === design); }); }
@@ -266,17 +349,41 @@
     var b = e.target.closest("button"); if (!b) return;
     design = b.getAttribute("data-d"); pick(); draw();
   });
-  var t = null;
-  ["fcFor", "fcMsg", "fcFrom"].forEach(function (id) {
-    $(id).addEventListener("input", function () { clearTimeout(t); t = setTimeout(draw, 120); });
+  var ORDER = ["fcFor", "fcMsg", "fcFrom"];
+  ORDER.forEach(function (id, i) {
+    var el = $(id);
+    el.addEventListener("input", function () {
+      if (id === "fcMsg") {
+        el.value = el.value.replace(/\s*\n\s*/g, " ");
+        /* no more than the three lines the card has room for */
+        x.font = FONT.msg;
+        while (el.value && (wrap(el.value.trim(), lay ? lay.w : 740, 99).length > 3 || msgLines() > 3)) el.value = el.value.slice(0, -1);
+        domN = msgLines();
+      }
+      draw();
+    });
+    el.addEventListener("focus", function () { focus = id; if (id === "fcMsg") domN = msgLines(); draw(); });
+    el.addEventListener("blur", function () { if (focus === id) focus = ""; draw(); });
+    el.addEventListener("keydown", function (e) { // Return: on to the next line, then done
+      if (e.key !== "Enter") return;
+      e.preventDefault(); if (ORDER[i + 1]) $(ORDER[i + 1]).focus(); else el.blur();
+    });
   });
+  ["fcForRow", "fcFromRow"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) { if (e.target.tagName !== "INPUT") this.querySelector("input").focus(); });
+  });
+  window.addEventListener("resize", function () { if (edit) draw(); });
   $("fcShare").addEventListener("click", function () {
+    /* the picture to share: the finished card, without the empty lines */
+    var f = focus; edit = false; focus = "";
     draw();
+    edit = true; focus = f;
     cv.toBlob(function (b) {
       var f = new File([b], "free-tiramisu.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {});
       else { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "free-tiramisu.png"; document.body.appendChild(a); a.click(); a.remove(); }
     }, "image/png");
+    draw(); // back to the card being written on
   });
 })();
 </script>
