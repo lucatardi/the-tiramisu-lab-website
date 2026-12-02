@@ -100,6 +100,7 @@
   var INK = "#3A1E0A", GOLD = "#E8C888", CREAM = "#FBF5EC", BOX = "#F3E7D0", DARK = "#2A1505";
   var BERRY = "#C2332B", TIRA = "#F5E8CC";
   var design = new URLSearchParams(location.search).get("d") === "xmas" ? "xmas" : "";
+  var ours = false; // a card we made for someone (not one earned with a full tiramisu card)
   var today = new Date(), season = (today.getMonth() === 11 && today.getDate() <= 25) || (today.getMonth() === 10 && today.getDate() >= 15);
 
   function spaced(t, cx, y, gap) { // letter-spaced, centred
@@ -128,7 +129,7 @@
     var sans = "'DM Sans', Arial, sans-serif", serif = "Fraunces, Georgia, serif";
     if (!gift) {
       if (logo) x.drawImage(logo, W / 2 - 100, 96, 200, 200);
-      x.fillStyle = GOLD; x.font = "500 30px " + sans; spaced("TIRAMISU CARD · COMPLETE", W / 2, 372, 9);
+      x.fillStyle = GOLD; x.font = "500 30px " + sans; spaced(ours ? "A GIFT FOR YOU" : "TIRAMISU CARD · COMPLETE", W / 2, 372, 9);
       dots(430);
       x.fillStyle = CREAM; x.font = "900 128px " + serif; x.fillText("One free", W / 2, 600); x.fillText("tiramisu", W / 2, 728);
       x.fillStyle = GOLD; x.font = "italic 900 54px " + serif; x.fillText("on us", W / 2, 806);
@@ -205,8 +206,7 @@
     x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, ly, ls / 2 + 4, 0, Math.PI * 2); x.stroke();
     x.textAlign = "center"; x.textBaseline = "alphabetic";
     if (!gift) {
-      x.fillStyle = CREAM; x.font = "italic 900 104px " + serif; x.fillText("Merry Christmas", W / 2, 474);
-      x.fillStyle = GOLD; x.font = "500 28px " + sans; spaced("TIRAMISU CARD · COMPLETE", W / 2, 546, 9);
+      x.fillStyle = CREAM; x.font = "italic 900 104px " + serif; x.fillText("Merry Christmas", W / 2, 498);
       x.fillStyle = CREAM; x.font = "900 118px " + serif; x.fillText("One free", W / 2, 680); x.fillText("tiramisu", W / 2, 796);
       x.fillStyle = GOLD; x.font = "italic 900 50px " + serif; x.fillText("on us", W / 2, 866);
       ln(410, 906, 510, 906, 1.4); ln(570, 906, 670, 906, 1.4); star(W / 2, 906, 11);
@@ -248,7 +248,7 @@
   fetch(API + "/reward", { method: "POST", headers: { "Content-Type": "text/plain" }, body: code })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      used = !!d.used;
+      used = !!d.used; ours = !!d.gift;
       if (typeof d.design === "string") design = d.design === "xmas" ? "xmas" : "";
       /* a name and message we wrote on the card when we made it */
       if (d.to) $("fcFor").value = String(d.to).slice(0, 24);
