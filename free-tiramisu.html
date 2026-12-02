@@ -31,6 +31,9 @@
     .fc-gift textarea{resize:none}
     .fc-gift .btn{width:100%;margin:.3rem 0 0;justify-content:center;text-align:center}
     .fc-note{margin:1rem 0 0;font-size:.95rem}
+    .fc-pick{display:flex;gap:.4rem;margin:0 0 .9rem;padding:.25rem;border-radius:12px;background:#F3E7D0}
+    .fc-pick button{flex:1;border:0;border-radius:9px;padding:.6rem .4rem;font:inherit;font-size:.95rem;font-weight:700;color:#7A6553;background:transparent;cursor:pointer}
+    .fc-pick button.on{background:#fff;color:#2A1505;box-shadow:0 2px 6px rgba(42,21,5,.14)}
   </style>
 </head>
 <body>
@@ -55,6 +58,10 @@
             <a class="btn btn-ghost" href="order.html">Use it myself</a>
           </div>
           <div class="fc-gift" id="fcGift" hidden>
+            <div class="fc-pick" id="fcPick" hidden>
+              <button type="button" data-d="">Classic</button>
+              <button type="button" data-d="xmas">Christmas 🎄</button>
+            </div>
             <label>For<input type="text" id="fcFor" maxlength="24" autocomplete="off" /></label>
             <label>Message<textarea id="fcMsg" rows="2" maxlength="90"></textarea></label>
             <label>From<input type="text" id="fcFrom" maxlength="24" autocomplete="off" /></label>
@@ -80,7 +87,9 @@
    The code comes after the # in the link. The card is drawn here, in the
    browser; a name or message typed below goes on the picture only and is
    never sent anywhere. The back end is asked one thing: is this a real code,
-   and has it been used. */
+   and has it been used (it also says if we sent it as a Christmas card, and
+   the name and message we wrote on it, if any).
+   Two looks, Classic and Christmas; whoever passes the card on can switch. */
 (function () {
   var API = "https://tiramisu-lab.thetiramisulab.workers.dev";
   var raw = location.hash.slice(1) || new URLSearchParams(location.search).get("c") || "";
@@ -89,6 +98,9 @@
   var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
   var x = cv.getContext("2d"), W = 1080, H = 1350, logo = null, used = false;
   var INK = "#3A1E0A", GOLD = "#E8C888", CREAM = "#FBF5EC", BOX = "#F3E7D0", DARK = "#2A1505";
+  var BERRY = "#C2332B", TIRA = "#F5E8CC";
+  var design = new URLSearchParams(location.search).get("d") === "xmas" ? "xmas" : "";
+  var today = new Date(), season = (today.getMonth() === 11 && today.getDate() <= 25) || (today.getMonth() === 10 && today.getDate() >= 15);
 
   function spaced(t, cx, y, gap) { // letter-spaced, centred
     var w = 0, i; for (i = 0; i < t.length; i++) w += x.measureText(t[i]).width + gap; w -= gap;
@@ -109,6 +121,7 @@
   function draw() {
     var who = $("fcFor").value.trim(), msg = $("fcMsg").value.trim(), from = $("fcFrom").value.trim();
     var gift = !!(who || msg || from);
+    if (design === "xmas") return drawXmas(who, msg, from, gift);
     x.globalAlpha = 1; x.fillStyle = INK; x.fillRect(0, 0, W, H);
     x.strokeStyle = GOLD; x.lineWidth = 3; x.strokeRect(44, 44, W - 88, H - 88);
     x.textAlign = "center"; x.textBaseline = "alphabetic";
@@ -134,12 +147,19 @@
       if (from) { x.fillStyle = CREAM; x.globalAlpha = 0.7; x.font = "400 32px " + sans; x.fillText("from " + from, W / 2, y); x.globalAlpha = 1; }
     }
     x.fillStyle = BOX; x.fillRect(140, 948, W - 280, 176);
+    foot(gift, "rgba(58,30,10,.72)");
+  }
+  /* The code, how to redeem it, and the ALREADY USED stamp: same on both looks. */
+  function foot(gift, veil, ink, fy) {
+    var sans = "'DM Sans', Arial, sans-serif";
+    x.textAlign = "center";
     x.fillStyle = "#7A6553"; x.font = "500 24px " + sans; spaced(gift ? "THE CODE" : "YOUR CODE", W / 2, 1002, 8);
-    x.fillStyle = DARK; x.font = "bold 62px 'Courier New', Courier, monospace"; x.fillText(code, W / 2, 1084);
-    x.fillStyle = CREAM; x.font = "500 30px " + sans; x.fillText("Redeem at thetiramisulab.ie/order", W / 2, 1196);
-    x.font = "400 24px " + sans; x.fillText("Add the code at checkout · one Classic tiramisu · one-time use", W / 2, 1240);
+    x.fillStyle = ink || DARK; x.font = "bold 62px 'Courier New', Courier, monospace"; x.fillText(code, W / 2, 1084);
+    fy = fy || 1196;
+    x.fillStyle = CREAM; x.font = "500 30px " + sans; x.fillText("Redeem at thetiramisulab.ie/order", W / 2, fy);
+    x.font = "400 24px " + sans; x.fillText("Add the code at checkout · one Classic tiramisu · one-time use", W / 2, fy + 44);
     if (used) {
-      x.fillStyle = "rgba(58,30,10,.72)"; x.fillRect(46, 46, W - 92, H - 92);
+      x.fillStyle = veil; x.fillRect(46, 46, W - 92, H - 92);
       x.save(); x.translate(W / 2, H / 2); x.rotate(-0.2);
       x.strokeStyle = GOLD; x.lineWidth = 6; x.strokeRect(-330, -80, 660, 160);
       x.fillStyle = GOLD; x.font = "700 78px " + sans; spaced("ALREADY USED", 0, 28, 6);
@@ -147,30 +167,104 @@
     }
     $("fcImg").src = cv.toDataURL("image/png");
   }
+
+  /* ---- the Christmas look ("candy cane", same as the Christmas gift card):
+     cranberry red, a red-and-white striped frame, snowflakes ---- */
+  function ln(x1, y1, x2, y2, w) { x.strokeStyle = GOLD; x.lineWidth = w; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+  function star(cx, cy, r) {
+    var k = r * 0.18; x.fillStyle = GOLD; x.beginPath(); x.moveTo(cx, cy - r);
+    [[k, -k], [r, 0], [k, k], [0, r], [-k, k], [-r, 0], [-k, -k]].forEach(function (p) { x.lineTo(cx + p[0], cy + p[1]); });
+    x.closePath(); x.fill();
+  }
+  function flake(cx, cy, r, a) {
+    x.save(); x.translate(cx, cy); x.globalAlpha = a; x.strokeStyle = CREAM; x.lineWidth = Math.max(2, r * 0.07); x.lineCap = "round";
+    for (var i = 0; i < 6; i++) {
+      x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -r);
+      x.moveTo(0, -r * 0.45); x.lineTo(r * 0.22, -r * 0.68); x.moveTo(0, -r * 0.45); x.lineTo(-r * 0.22, -r * 0.68);
+      x.moveTo(0, -r * 0.72); x.lineTo(r * 0.16, -r * 0.9); x.moveTo(0, -r * 0.72); x.lineTo(-r * 0.16, -r * 0.9); x.stroke();
+    }
+    x.restore();
+  }
+  function drawXmas(who, msg, from, gift) {
+    var sans = "'DM Sans', Arial, sans-serif", serif = "Fraunces, Georgia, serif", i;
+    x.globalAlpha = 1;
+    var g = x.createRadialGradient(W / 2, H * 0.42, 100, W / 2, H * 0.42, 950); g.addColorStop(0, "#A3242A"); g.addColorStop(1, "#6E141A");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    /* striped frame: a cream band with red diagonals */
+    x.save(); x.beginPath(); x.rect(40, 40, W - 80, H - 80); x.rect(72, 72, W - 144, H - 144); x.clip("evenodd");
+    x.fillStyle = CREAM; x.fillRect(0, 0, W, H); x.strokeStyle = BERRY; x.lineWidth = 17;
+    for (i = -H; i < W + H; i += 46) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); }
+    x.restore();
+    x.strokeStyle = GOLD; x.lineWidth = 2; x.strokeRect(84, 84, W - 168, H - 168);
+    (gift
+      ? [[186, 200, 70, 0.5], [900, 184, 56, 0.42], [262, 300, 20, 0.3], [812, 292, 22, 0.3], [128, 520, 22, 0.24], [954, 512, 26, 0.26], [166, 902, 30, 0.28], [918, 898, 34, 0.3]]
+      : [[190, 210, 78, 0.5], [900, 190, 60, 0.42], [128, 540, 24, 0.26], [954, 536, 28, 0.28], [250, 330, 22, 0.3], [820, 320, 24, 0.3], [180, 900, 44, 0.3], [912, 880, 56, 0.34], [130, 660, 26, 0.22], [956, 650, 30, 0.22]]
+    ).forEach(function (f) { flake(f[0], f[1], f[2], f[3]); });
+    var ls = gift ? 156 : 190, ly = gift ? 206 : 236;
+    if (logo) x.drawImage(logo, W / 2 - ls / 2, ly - ls / 2, ls, ls);
+    x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, ly, ls / 2 + 4, 0, Math.PI * 2); x.stroke();
+    x.textAlign = "center"; x.textBaseline = "alphabetic";
+    if (!gift) {
+      x.fillStyle = CREAM; x.font = "italic 900 104px " + serif; x.fillText("Merry Christmas", W / 2, 474);
+      x.fillStyle = GOLD; x.font = "500 28px " + sans; spaced("TIRAMISU CARD · COMPLETE", W / 2, 546, 9);
+      x.fillStyle = CREAM; x.font = "900 118px " + serif; x.fillText("One free", W / 2, 680); x.fillText("tiramisu", W / 2, 796);
+      x.fillStyle = GOLD; x.font = "italic 900 50px " + serif; x.fillText("on us", W / 2, 866);
+      ln(410, 906, 510, 906, 1.4); ln(570, 906, 670, 906, 1.4); star(W / 2, 906, 11);
+    } else {
+      x.fillStyle = CREAM; x.font = "italic 900 92px " + serif; x.fillText("Merry Christmas", W / 2, 404);
+      x.fillStyle = GOLD; x.font = "500 26px " + sans; spaced("A GIFT FOR YOU", W / 2, 462, 9);
+      x.fillStyle = CREAM; x.font = "900 84px " + serif; x.fillText("One free tiramisu", W / 2, 566);
+      var y = 660;
+      if (who) { x.fillStyle = CREAM; x.font = "700 46px " + sans; x.fillText("For " + who, W / 2, y); y += 74; }
+      if (msg) {
+        x.fillStyle = TIRA; x.font = "italic 900 40px " + serif;
+        wrap("“" + msg + "”", 740, 3).forEach(function (l) { x.fillText(l, W / 2, y); y += 54; });
+        y += 14;
+      }
+      if (from) { x.fillStyle = CREAM; x.globalAlpha = 0.75; x.font = "400 32px " + sans; x.fillText("from " + from, W / 2, y); x.globalAlpha = 1; }
+    }
+    /* The code, on a ticket. */
+    x.fillStyle = CREAM; x.fillRect(140, 948, W - 280, 176);
+    x.fillStyle = "#8E1D23"; x.beginPath(); x.arc(140, 1036, 24, 0, Math.PI * 2); x.arc(W - 140, 1036, 24, 0, Math.PI * 2); x.fill();
+    foot(gift, "rgba(110,20,26,.8)", "#6E141A", 1186);
+  }
   function dots(y) { for (var i = 0; i < 10; i++) { x.beginPath(); x.arc(W / 2 - 9 * 31 + i * 62, y, 17, 0, Math.PI * 2); x.fillStyle = GOLD; x.fill(); } }
 
   function show(ok) {
     $("fcCard").hidden = !ok; $("fcBad").hidden = ok;
     if (!ok) return;
     $("fcLive").hidden = used; $("fcUsed").hidden = !used;
+    $("fcPick").hidden = !(season || design === "xmas"); pick();
     var img = new Image();
     img.onload = function () { logo = img; draw(); };
     img.onerror = draw;
     img.src = "images/logo.png";
     draw();
     if (document.fonts && document.fonts.load)
-      Promise.all(["900 128px Fraunces", "italic 900 54px Fraunces", "500 30px 'DM Sans'", "400 24px 'DM Sans'", "700 46px 'DM Sans'"].map(function (f) { return document.fonts.load(f); })).then(draw, function () {});
+      Promise.all(["900 128px Fraunces", "italic 900 54px Fraunces", "italic 900 104px Fraunces", "500 30px 'DM Sans'", "400 24px 'DM Sans'", "700 46px 'DM Sans'"].map(function (f) { return document.fonts.load(f); })).then(draw, function () {});
   }
 
   if (!/^GRAZIE-[A-Z0-9]{4,12}$/.test(code)) return show(false);
   fetch(API + "/reward", { method: "POST", headers: { "Content-Type": "text/plain" }, body: code })
     .then(function (r) { return r.json(); })
-    .then(function (d) { used = !!d.used; show(!!d.ok); })
+    .then(function (d) {
+      used = !!d.used;
+      if (typeof d.design === "string") design = d.design === "xmas" ? "xmas" : "";
+      /* a name and message we wrote on the card when we made it */
+      if (d.to) $("fcFor").value = String(d.to).slice(0, 24);
+      if (d.msg) $("fcMsg").value = String(d.msg).slice(0, 90);
+      show(!!d.ok);
+    })
     .catch(function () { show(true); }); // can't check right now: show the card anyway
 
   $("fcGive").addEventListener("click", function () {
     $("fcGift").hidden = false; this.parentNode.hidden = true;
     $("fcFor").focus();
+  });
+  function pick() { [].forEach.call($("fcPick").children, function (b) { b.classList.toggle("on", b.getAttribute("data-d") === design); }); }
+  $("fcPick").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    design = b.getAttribute("data-d"); pick(); draw();
   });
   var t = null;
   ["fcFor", "fcMsg", "fcFrom"].forEach(function (id) {
