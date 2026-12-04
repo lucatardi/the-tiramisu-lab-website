@@ -3,10 +3,32 @@
    of a visit, where the visit came from and whether it's a phone, a tablet or
    a computer. The Worker adds the country and town Cloudflare reports for the
    connection and the hour, and keeps daily totals only. No cookie, no id,
-   nothing stored on the device. */
+   nothing stored on a visitor's device.
+
+   Our own devices: opening any page with ?nocount=1 (the link is on the
+   Analytics page) leaves a "tl_nocount" mark on that device, and from then on
+   nothing from it is counted, here or in the order, gift card and events
+   forms. ?nocount=0 takes the mark off. */
 (function () {
   try {
     var API = "https://tiramisu-lab.thetiramisulab.workers.dev";
+    var off = false;
+    try {
+      var q = new URLSearchParams(location.search).get("nocount");
+      if (q === "1") localStorage.setItem("tl_nocount", "1");
+      if (q === "0") localStorage.removeItem("tl_nocount");
+      off = localStorage.getItem("tl_nocount") === "1";
+      if (q === "1" || q === "0") {
+        var note = document.createElement("div");
+        note.style.cssText = "position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:99;background:#2a1505;color:#fbf4ea;font:700 .85rem/1.3 system-ui,sans-serif;padding:.6rem .9rem;border-radius:999px;box-shadow:0 6px 18px rgba(42,21,5,.3);white-space:nowrap";
+        note.innerHTML = off
+          ? 'This device isn’t counted · <a href="?nocount=0" style="color:#e9c98a">Undo</a>'
+          : 'This device is counted again';
+        var show = function () { document.body.appendChild(note); };
+        if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+      }
+    } catch (e) {}
+    if (off) return;
     var bare = function (h) { return h.replace(/^www\./, ""); };
     var seg = location.pathname.replace(/\.html$/, "").replace(/^\/+|\/+$/g, "").split("/")[0] || "home";
     if (seg === "index") seg = "home";

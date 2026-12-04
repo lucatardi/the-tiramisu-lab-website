@@ -662,8 +662,16 @@ if (orderForm) {
       return "other";
     }
   }
+  /* One of our own devices (see count.js): nothing from it is counted. */
+  function jOff() {
+    try {
+      return localStorage.getItem("tl_nocount") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
   function jSend(o) {
-    if (!CHECKOUT_API) return;
+    if (!CHECKOUT_API || jOff()) return;
     try {
       const body = JSON.stringify(o);
       if (navigator.sendBeacon && navigator.sendBeacon(CHECKOUT_API + "/j", body)) return;
@@ -1231,7 +1239,7 @@ if (orderForm) {
       giftBox: giftBoxOn(),
       coolerBag: coolerOn(),
       news: !!(newsBox && newsBox.checked && newsOpt && !newsOpt.hidden),
-      src: jSource(),
+      src: jOff() ? "" : jSource(),
     };
     jStep("pay");
     setCheckoutError("");
