@@ -743,23 +743,11 @@ textarea { resize: vertical; min-height: 90px; }
   display: flex;
   gap: 0.5rem;
 }
-/* Toast mode: pick-up time + place are fixed (it waits in the Local fridge) */
-.time-toggle--off,
-.slot-options--off {
-  opacity: 0.45;
-  pointer-events: none;
-  filter: grayscale(1);
-}
 /* Office (daytime) pick-up full on the chosen day — greyed, evening still open. */
 .slot--full {
   opacity: 0.45;
   pointer-events: none;
   filter: grayscale(1);
-}
-.toaster-note {
-  margin-top: 0.6rem;
-  font-weight: 600;
-  color: var(--cocoa);
 }
 .time-opt {
   position: relative;

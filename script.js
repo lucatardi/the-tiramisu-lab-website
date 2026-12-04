@@ -145,8 +145,7 @@ if (orderForm) {
   const giftBoxEligible = () =>
     !usesOffice() &&
     !cartHasLarge() &&
-    GIFT_BOX_SIZES.indexOf(cartSingles()) !== -1 &&
-    !isToaster();
+    GIFT_BOX_SIZES.indexOf(cartSingles()) !== -1;
   /* Why the gift box isn't available right now — shown on the greyed card. */
   const giftBoxLockMsg = () =>
     usesOffice()
@@ -157,7 +156,7 @@ if (orderForm) {
   const giftBoxOn = () => !!(giftBoxBox && giftBoxBox.checked && giftBoxEligible());
   /* Cutlery is off when a gift box is on (the box already includes it). */
   const cutleryOn = () =>
-    !!(cutleryBox && cutleryBox.checked && !isToaster() && !giftBoxOn());
+    !!(cutleryBox && cutleryBox.checked && !giftBoxOn());
   /* A gift box doesn't go in a cooler bag. */
   const coolerOn = () => !!(coolerBox && coolerBox.checked && !giftBoxOn());
   /* True only right after a "+" tap that couldn't add (order already at the
@@ -281,9 +280,9 @@ if (orderForm) {
     if (officeCap == null) return null;
     return officeLeftMap[iso] != null ? officeLeftMap[iso] : officeCap;
   };
-  /* Does this order go to the Office? (daytime chosen, or a fridge order.) */
+  /* Does this order go to the Office? (daytime chosen.) */
   const usesOffice = () =>
-    isToaster() || ((slotInputs.find((r) => r.checked) || {}).value || "daytime") === "daytime";
+    ((slotInputs.find((r) => r.checked) || {}).value || "daytime") === "daytime";
   /* Room on a day for this order: the day's room, and for Office pickups the
      office room too — whichever is smaller. */
   const roomOn = (iso, office) => {
@@ -461,10 +460,9 @@ if (orderForm) {
       const iso = localISO(d);
       const past = iso < earliestISO;
       const manual = isSoldOut(iso) || isClosedDay(d);
-      /* Fridge orders can only go to the Office, so their room is capped by the
-         office limit too. Everyone else can still pick evening, so a day stays
-         open while the day itself has room (the Office option greys out instead). */
-      const left = past || manual ? null : roomOn(iso, isToaster());
+      /* Evening is always a choice, so a day stays open while the day itself
+         has room (the Office option greys out instead). */
+      const left = past || manual ? null : roomOn(iso, false);
       const full = left != null && left <= 0;
       const tooSmall = left != null && left > 0 && need > 0 && need > left;
       let state = "open";
@@ -614,10 +612,6 @@ if (orderForm) {
   }
 
   function validateTime(reveal) {
-    if (isToaster()) {
-      showError(timeError, "");
-      return true;
-    }
     const has = !!selectedTime();
     showError(timeError, has || !reveal ? "" : "Please choose a time.");
     return has;
@@ -636,74 +630,11 @@ if (orderForm) {
   const contactOk = () =>
     contactName().length > 0 && contactLocal().replace(/\D/g, "").length >= 7;
 
-  /* ---- "Toast" mode ----
-     Colleagues at Toast put "Toast"/"Toaster" in their name. Their tiramisu is
-     left in the Local fridge for collection at St Stephen's Green, so there's no
-     pick-up time or place to choose — we lock the location to daytime (St
-     Stephen's Green) and disable both the place and time fields, showing a note
-     instead. (The 10% colleague discount is gated on the same keyword
-     server-side.) */
-  const isToaster = () => /toast/i.test(contactName());
-  const SLOT_HINT_DEFAULT = "";
-  const SLOT_HINT_TOASTER =
-    "Your tiramisu will be ready to be collected waiting for you in the fridge in the mini kitchen on the third floor.";
-  function applyToaster() {
-    const on = isToaster();
-
-    /* Place: default + lock to St Stephen's Green (daytime). */
-    if (on) {
-      const day = slotInputs.find((r) => r.value === "daytime");
-      if (day && !day.checked) {
-        day.checked = true;
-        syncSlot();
-      }
-    }
-    slotInputs.forEach((r) => {
-      r.disabled = on;
-    });
-    const slotBox = document.querySelector(".slot-options");
-    if (slotBox) slotBox.classList.toggle("slot-options--off", on);
-    const slotHint = document.querySelector(".slot-options + .hint");
-    if (slotHint) slotHint.textContent = on ? SLOT_HINT_TOASTER : SLOT_HINT_DEFAULT;
-
-    /* Time: none — it waits in the Local fridge. */
-    if (timeToggle) {
-      timeToggle.classList.toggle("time-toggle--off", on);
-      timeToggle.querySelectorAll("input").forEach((r) => {
-        r.disabled = on;
-      });
-      const field = timeToggle.closest(".field");
-      if (field) {
-        let note = document.getElementById("toasterNote");
-        if (!note) {
-          note = document.createElement("p");
-          note.id = "toasterNote";
-          note.className = "hint toaster-note";
-          note.textContent =
-            "🧊 The tiramisu will be in the fridge in the mini kitchen on the third floor waiting for you to be collected.";
-          field.appendChild(note);
-        }
-        note.hidden = !on;
-      }
-    }
-    /* Cutlery + gift box aren't offered for fridge orders (eaten later at a
-       desk). Clear any ticks; recalc re-hides the cards and refreshes totals. */
-    if (on && ((cutleryBox && cutleryBox.checked) || (giftBoxBox && giftBoxBox.checked))) {
-      if (cutleryBox) cutleryBox.checked = false;
-      if (giftBoxBox) giftBoxBox.checked = false;
-    }
-    recalc();
-
-    if (on) showError(timeError, "");
-    updateSubmitState();
-  }
-
   /* Enable the submit button only once the order is actually placeable:
-     at least one pot, a collection date, a time (unless Toaster mode), and
-     who's collecting. */
+     at least one pot, a collection date, a time, and who's collecting. */
   function updateSubmitState() {
     if (!submitBtn) return;
-    const timeOk = isToaster() || !!selectedTime();
+    const timeOk = !!selectedTime();
     submitBtn.disabled = !(cartQty() > 0 && !!selectedISO() && timeOk && contactOk());
   }
 
@@ -720,13 +651,12 @@ if (orderForm) {
   /* ---- Office limit ----
      On the chosen day, grey out the Office (daytime) option when it can't fit
      this order (or is already full), and move the order to evening if it was on
-     daytime. Fridge orders are locked to the Office — for them the date picker
-     already hides days without office room, so nothing to do here. */
+     daytime. */
   const officeNotice = document.getElementById("officeNotice");
   function syncOffice() {
     const day = slotInputs.find((r) => r.value === "daytime");
     const eve = slotInputs.find((r) => r.value === "evening");
-    if (!day || !eve || isToaster()) {
+    if (!day || !eve) {
       if (officeNotice) officeNotice.hidden = true;
       const card = day && day.closest(".slot");
       if (card) card.classList.remove("slot--full");
@@ -899,12 +829,10 @@ if (orderForm) {
     })
   );
   syncSlot();
-  applyToaster(); // in case a "Toaster" name was restored
 
-  /* Name/phone: no inline error — just keep the submit button state live.
-     A name change may toggle Toaster mode, so re-apply it on name input. */
+  /* Name/phone: no inline error — just keep the submit button state live. */
   [firstNameInput, phoneInput].forEach((el) => {
-    if (el) el.addEventListener("input", applyToaster);
+    if (el) el.addEventListener("input", updateSubmitState);
   });
   if (phoneCC) phoneCC.addEventListener("change", updateSubmitState);
   if (cutleryBox) cutleryBox.addEventListener("change", recalc);
@@ -948,8 +876,9 @@ if (orderForm) {
     const note = document.getElementById("submitNote");
     if (note) note.hidden = true;
     const slotHint = document.querySelector(".slot-options + .hint");
-    if (slotHint) slotHint.textContent = SLOT_HINT_DEFAULT;
-    applyToaster(); // re-apply after resetting the hint (handles a restored Toaster name)
+    if (slotHint) slotHint.textContent = "";
+    recalc();
+    updateSubmitState();
   }
 
   /* For the page layout script: is this time closed on that day? */
@@ -1046,12 +975,11 @@ if (orderForm) {
 
     let total = items.reduce((s, i) => s + i.line, 0);
     const usedPE = cartUnits();
-    const toaster = isToaster();
 
     /* ---- Gift box: singles-only whole-order upgrade at 5/6/12 pots ---- */
     const boxElig = giftBoxEligible();
     if (giftBoxOpt) {
-      giftBoxOpt.hidden = toaster; // not offered for fridge orders
+      giftBoxOpt.hidden = false;
       giftBoxOpt.classList.toggle("off", !boxElig);
       if (giftBoxBox) giftBoxBox.disabled = !boxElig;
       /* An uncheck when it no longer qualifies (count changed, or a 1 L added). */
@@ -1065,9 +993,9 @@ if (orderForm) {
     }
     const boxOn = !!(giftBoxBox && giftBoxBox.checked && boxElig);
 
-    /* ---- Cutlery: hidden when a box covers it, or for fridge orders ---- */
+    /* ---- Cutlery: hidden when a box covers it ---- */
     if (cutleryOpt) {
-      cutleryOpt.hidden = toaster || boxOn;
+      cutleryOpt.hidden = boxOn;
       cutleryOpt.classList.toggle("on", !!(cutleryBox && cutleryBox.checked));
     }
 
@@ -1134,13 +1062,9 @@ if (orderForm) {
     const capMsg = !showCap
       ? ""
       : reason === "office"
-      ? isToaster()
-        ? `That’s all we can fit on ${prettyDate(
-            selectedISO()
-          )}. Pick another day for more.`
-        : `That’s all the room left for St Stephen’s Green pick-ups on ${prettyDate(
-            selectedISO()
-          )} — choose evening collection in Clongriffin for more.`
+      ? `That’s all the room left for St Stephen’s Green pick-ups on ${prettyDate(
+          selectedISO()
+        )} — choose evening collection in Clongriffin for more.`
       : reason === "day"
       ? `That’s all we can fit for ${prettyDate(
           selectedISO()
@@ -1190,7 +1114,7 @@ if (orderForm) {
     lines.push("");
     lines.push(`Total: ${money(total)}`);
     lines.push("");
-    const timeLabel = isToaster() ? "Local fridge" : selectedTimeLabel() || "—";
+    const timeLabel = selectedTimeLabel() || "—";
     lines.push(`Collection: ${prettyDate(data.get("date"))} at ${timeLabel}`);
     lines.push(`Pick-up: ${currentSlot().where}`);
     return lines.join("\n");
@@ -1216,10 +1140,8 @@ if (orderForm) {
       items: items.map((i) => ({ id: i.id, qty: i.qty })),
       date: data.get("date"),
       dateLabel: prettyDate(data.get("date")),
-      time: isToaster() ? "Local fridge" : selectedTimeLabel(),
-      slot: isToaster()
-        ? "daytime"
-        : (slotInputs.find((r) => r.checked) || {}).value || "daytime",
+      time: selectedTimeLabel(),
+      slot: (slotInputs.find((r) => r.checked) || {}).value || "daytime",
       name: contactName(),
       phone: contactPhone(),
       cutlery: cutleryOn(),
@@ -1400,7 +1322,6 @@ if (orderForm) {
 
 
   const pots = () => qtyInputs.reduce((n, i) => n + (parseInt(i.value, 10) || 0), 0);
-  const timeOff = () => !!(timeToggle && timeToggle.classList.contains("time-toggle--off"));
   const timeInput = () => form.querySelector('input[name="time"]:checked');
   const slot = () => (form.querySelector('input[name="slot"]:checked') || {}).value || "daytime";
   const contactOk = () =>
@@ -1409,7 +1330,7 @@ if (orderForm) {
     new Date(iso + "T00:00:00").toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short" });
   const whenText = () => {
     if (!dateInput.value) return "";
-    const t = timeOff() ? "Fridge" : timeInput() ? timeInput().dataset.label : "";
+    const t = timeInput() ? timeInput().dataset.label : "";
     return shortDay(dateInput.value) + (t ? " · " + t : "");
   };
   const say = (id, msg) => {
@@ -1421,7 +1342,7 @@ if (orderForm) {
   };
   /* The first thing the order still needs, or "" when it's ready to pay. */
   const missing = () =>
-    !pots() ? "pots" : !dateInput.value ? "date" : !timeOff() && !timeInput() ? "time" : !contactOk() ? "contact" : "";
+    !pots() ? "pots" : !dateInput.value ? "date" : !timeInput() ? "time" : !contactOk() ? "contact" : "";
   const LABEL = { pots: "Add a tiramisu", date: "Choose a day ↓", time: "Choose a time ↓", contact: "Your details ↓" };
 
   function sync() {
@@ -1434,7 +1355,7 @@ if (orderForm) {
     sumWhen.hidden = !w;
     if (w)
       sumWhen.innerHTML = `<b>${w}</b>${
-        timeOff() || timeInput() ? `<span>${slot() === "evening" ? "Clongriffin" : "St Stephen’s Green"}</span>` : ""
+        timeInput() ? `<span>${slot() === "evening" ? "Clongriffin" : "St Stephen’s Green"}</span>` : ""
       }`;
     cutIncl.hidden = !(giftOpt && !giftOpt.hidden && giftOpt.classList.contains("on"));
     barTotal.textContent = total.textContent;
