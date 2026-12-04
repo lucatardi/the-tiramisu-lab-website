@@ -18,7 +18,13 @@
     .ev-shot{position:relative;width:min(100%,440px);margin:1.4rem auto 0;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(42,21,5,.18)}
     .ev-shot[hidden]{display:none}
     .ev-shot img{display:block;width:100%;height:auto}
-    .ev-shot figcaption{position:absolute;left:.7rem;bottom:.7rem;background:rgba(42,21,5,.82);color:var(--cream);font-size:.8rem;font-weight:700;padding:.35rem .7rem;border-radius:999px}
+    .ev-shot .ev-cap{position:absolute;left:.7rem;bottom:.7rem;background:rgba(42,21,5,.82);color:var(--cream);font-size:.8rem;font-weight:700;padding:.35rem .7rem;border-radius:999px}
+    .ev-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .ev-slides::-webkit-scrollbar{display:none}
+    .ev-slide{position:relative;flex:0 0 100%;scroll-snap-align:start}
+    .ev-dots{position:absolute;right:.8rem;bottom:.95rem;display:flex;gap:.4rem}
+    .ev-dots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(42,21,5,.35);cursor:pointer}
+    .ev-dots button.on{background:#fff;box-shadow:0 0 0 1px rgba(42,21,5,.6)}
     .ev-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:0 0 2.2rem}
     .ev-kind{background:var(--white);border:1.5px solid var(--line);border-radius:14px;padding:.9rem .4rem .8rem;text-align:center}
     .ev-kind b{display:block;font-family:var(--serif);font-weight:900;font-size:1.35rem;color:var(--cocoa);line-height:1.1}
@@ -97,8 +103,17 @@
       <h1>Tiramisu for your event</h1>
       <p id="evSub">Tell us the day and how many you are. We’ll come back with ideas and a price.</p>
       <figure class="ev-shot" id="evImg">
-        <img src="images/event-display.jpg" width="1000" height="1017" alt="A pyramid of mini tiramisu pots on a wooden stand at an event" />
-        <figcaption>Company event · 200 minis</figcaption>
+        <div class="ev-slides" id="evSlides">
+          <div class="ev-slide">
+            <img src="images/event-display.jpg" width="1000" height="1017" alt="A pyramid of mini tiramisu pots on a wooden stand at an event" />
+            <span class="ev-cap">Company event · 200 minis</span>
+          </div>
+          <div class="ev-slide">
+            <img src="images/event-tray.jpg" width="1000" height="1017" loading="lazy" alt="Mini tiramisu pots carried around a party on a serving tray" />
+            <span class="ev-cap">Served from a tray</span>
+          </div>
+        </div>
+        <div class="ev-dots" id="evDots"><button type="button" class="on" aria-label="Photo 1"></button><button type="button" aria-label="Photo 2"></button></div>
       </figure>
     </div>
   </section>
@@ -287,6 +302,19 @@
       var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
       var pad = function (n) { return (n < 10 ? "0" : "") + n; };
       var iso = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+
+      /* Photos: swipe, or tap a dot. */
+      (function () {
+        var box = $("evSlides"), dots = $("evDots").querySelectorAll("button");
+        var mark = function () {
+          var i = Math.round(box.scrollLeft / (box.clientWidth || 1));
+          for (var k = 0; k < dots.length; k++) dots[k].classList.toggle("on", k === i);
+        };
+        box.addEventListener("scroll", mark, { passive: true });
+        for (var k = 0; k < dots.length; k++) (function (i) {
+          dots[i].addEventListener("click", function () { box.scrollTo({ left: i * box.clientWidth, behavior: "smooth" }); });
+        })(k);
+      })();
 
       /* Calendar: any day from tomorrow, up to two years out. */
       var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
