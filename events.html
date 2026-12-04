@@ -18,7 +18,8 @@
     .ev-shot{position:relative;width:min(100%,440px);margin:1.4rem auto 0;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(42,21,5,.18)}
     .ev-shot[hidden]{display:none}
     .ev-shot img{display:block;width:100%;height:auto}
-    .ev-shot .ev-cap{position:absolute;left:.7rem;bottom:.7rem;background:rgba(42,21,5,.82);color:var(--cream);font-size:.8rem;font-weight:700;padding:.35rem .7rem;border-radius:999px}
+    .ev-shot .ev-cap{position:absolute;left:.7rem;bottom:.7rem;max-width:calc(100% - 4.2rem);background:rgba(42,21,5,.82);color:var(--cream);font-size:.8rem;font-weight:700;line-height:1.25;padding:.4rem .75rem;border-radius:14px;text-align:left}
+    .ev-shot .ev-cap small{display:block;font-size:.72rem;font-weight:500;opacity:.85}
     .ev-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .ev-slides::-webkit-scrollbar{display:none}
     .ev-slide{position:relative;flex:0 0 100%;scroll-snap-align:start}
@@ -106,11 +107,11 @@
         <div class="ev-slides" id="evSlides">
           <div class="ev-slide">
             <img src="images/event-display.jpg" width="1000" height="1017" alt="A pyramid of mini tiramisu pots on a wooden stand at an event" />
-            <span class="ev-cap">Company event · 200 minis</span>
+            <span class="ev-cap">On display<small>Mini Classic tiramisu</small></span>
           </div>
           <div class="ev-slide">
             <img src="images/event-tray.jpg" width="1000" height="1017" loading="lazy" alt="Mini tiramisu pots carried around a party on a serving tray" />
-            <span class="ev-cap">Served from a tray</span>
+            <span class="ev-cap">Served by us<small>Mini Classic tiramisu · usherette tray</small></span>
           </div>
         </div>
         <div class="ev-dots" id="evDots"><button type="button" class="on" aria-label="Photo 1"></button><button type="button" aria-label="Photo 2"></button></div>
