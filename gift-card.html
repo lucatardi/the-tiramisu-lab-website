@@ -191,6 +191,22 @@
       var form = document.getElementById("giftForm");
       var errEl = document.getElementById("giftError");
 
+      /* Anonymous step counts for our own Analytics page: "someone got this
+         far" is added to a daily total. No cookie, no id, nothing typed here. */
+      var counted = {};
+      function count(step) {
+        if (counted[step]) return;
+        counted[step] = 1;
+        try {
+          var body = JSON.stringify({ f: "g", s: step });
+          if (navigator.sendBeacon && navigator.sendBeacon(API + "/j", body)) return;
+          fetch(API + "/j", { method: "POST", body: body, keepalive: true, mode: "no-cors" }).catch(function () {});
+        } catch (e) {}
+      }
+      count("open");
+      form.addEventListener("input", function () { count("touch"); });
+      form.addEventListener("change", function () { count("touch"); });
+
       function value() {
         var v = parseFloat((amt.value || "").replace(",", ".").replace(/[^0-9.]/g, ""));
         return isNaN(v) ? 0 : v;
@@ -221,7 +237,7 @@
         for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("on", Number(chips[i].getAttribute("data-a")) === v);
       }
       for (var c = 0; c < chips.length; c++) chips[c].addEventListener("click", function () {
-        amt.value = this.getAttribute("data-a"); setErr(""); refresh(); markChips();
+        amt.value = this.getAttribute("data-a"); setErr(""); refresh(); markChips(); count("touch");
       });
       amt.addEventListener("input", function () { setErr(""); refresh(); markChips(); });
       refresh(); markChips();
@@ -261,6 +277,7 @@
         }
         setErr("");
         busy(true);
+        count("touch"); count("pay");
         fetch(API + "/gift-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -270,6 +287,7 @@
             from: document.getElementById("giftFrom").value.trim(),
             message: document.getElementById("giftMessage").value.trim(),
             design: pickedDesign(),
+            j: 1,
           }),
         })
           .then(function (r) { if (!r.ok) throw new Error("checkout"); return r.json(); })
@@ -285,6 +303,7 @@
       var y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
     })();
   </script>
+<script src="count.js?v=1" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1fd4b9cfc3354ac59c0862eb91e4caea"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
