@@ -500,7 +500,7 @@ if (orderForm) {
       const tag = open ? "button" : "span";
       const attrs = open
         ? `type="button" data-iso="${day.iso}" role="radio" aria-checked="${selected ? "true" : "false"}"`
-        : `aria-hidden="true"`;
+        : `aria-hidden="true" data-day="${day.iso}"`;
       return `<${tag} class="${cls}" data-state="${day.state}" ${attrs}><span class="wd">${day.wd}</span><span class="num">${day.num}<small>${day.mon}</small></span><span class="st">${label}</span></${tag}>`;
     };
 
@@ -630,12 +630,76 @@ if (orderForm) {
   const contactOk = () =>
     contactName().length > 0 && contactLocal().replace(/\D/g, "").length >= 7;
 
+  /* ---- Order journey: anonymous step counts ----
+     So we can see where people stop, the form tells the Worker "someone got
+     this far": opened, added a tiramisu, picked a day, picked a time, filled
+     in name + number, pressed pay. Each is sent once per page view and is only
+     added to a daily total: no cookie, no id, nothing about the order or the
+     person. Switched on after the saved state is restored (see below), and
+     left off on a page brought back after a Stripe "back". */
+  function jSource() {
+    try {
+      const named = (v) =>
+        /instagram|^ig$/.test(v) ? "instagram" : /tiktok/.test(v) ? "tiktok" : /facebook|^fb$|messenger/.test(v) ? "facebook" : /google/.test(v) ? "google" : "";
+      const utm = (new URLSearchParams(location.search).get("utm_source") || "").toLowerCase();
+      if (utm) return named(utm) || "other";
+      const ua = navigator.userAgent || "";
+      if (/Instagram/i.test(ua)) return "instagram";
+      if (/TikTok|musical_ly|Bytedance/i.test(ua)) return "tiktok";
+      if (/FBAN|FBAV|FB_IAB/.test(ua)) return "facebook";
+      if (!document.referrer) return "direct";
+      const r = new URL(document.referrer);
+      const bare = (h) => h.replace(/^www\./, "");
+      if (bare(r.host) === bare(location.host)) {
+        const pg = r.pathname.replace(/\.html$/, "").replace(/\/+$/, "");
+        if (pg === "" || pg === "/index") return "home";
+        if (/^\/(classic|pistachio|biscoff|nutella|kitkat|ingredients)$/.test(pg) || pg.indexOf("/i/") === 0) return "flavour";
+        if (pg.indexOf("/free-tiramisu") === 0) return "card";
+        return "site";
+      }
+      return named(r.host) || "other";
+    } catch (e) {
+      return "other";
+    }
+  }
+  function jSend(o) {
+    if (!CHECKOUT_API) return;
+    try {
+      const body = JSON.stringify(o);
+      if (navigator.sendBeacon && navigator.sendBeacon(CHECKOUT_API + "/j", body)) return;
+      fetch(CHECKOUT_API + "/j", { method: "POST", body, keepalive: true, mode: "no-cors" }).catch(() => {});
+    } catch (e) {
+      /* counting must never get in the way of an order */
+    }
+  }
+  function jStep(step) {
+    const seen = jStep.seen;
+    if (!seen || seen[step]) return;
+    seen[step] = 1;
+    jSend(step === "open" ? { s: step, src: jSource() } : { s: step });
+  }
+  /* A tap on a greyed day: which day, and whether it was sold out or just too
+     small for this order. */
+  function jBlockedDay(iso, why) {
+    const seen = jStep.seen;
+    if (!seen || !iso || seen["x" + iso]) return;
+    seen["x" + iso] = 1;
+    jSend({ s: "x", d: iso, w: why === "tight" ? "tight" : "full" });
+  }
+
   /* Enable the submit button only once the order is actually placeable:
      at least one pot, a collection date, a time, and who's collecting. */
   function updateSubmitState() {
     if (!submitBtn) return;
     const timeOk = !!selectedTime();
-    submitBtn.disabled = !(cartQty() > 0 && !!selectedISO() && timeOk && contactOk());
+    const pots = cartQty() > 0;
+    const day = !!selectedISO();
+    const who = contactOk();
+    submitBtn.disabled = !(pots && day && timeOk && who);
+    if (pots) jStep("add");
+    if (pots && day) jStep("day");
+    if (pots && day && timeOk) jStep("time");
+    if (pots && day && timeOk && who) jStep("who");
   }
 
   function syncSlot() {
@@ -813,11 +877,16 @@ if (orderForm) {
      rendered by fillTimes (below), so we re-check the saved time afterwards. */
   const restored = restoreState();
   loadContact(); // prefill name/phone for returning customers (empties only)
+  if (!restored) {
+    jStep.seen = {};
+    jStep("open");
+  }
 
   if (dateInput && dateList) {
     fillDates();
     dateList.addEventListener("click", (e) => {
       const card = e.target.closest(".daychip");
+      if (card && card.dataset.day) jBlockedDay(card.dataset.day, card.dataset.state);
       if (!card || card.disabled || !card.dataset.iso) return;
       dateInput.value = card.dataset.iso;
       validateDate(true);
@@ -1162,7 +1231,9 @@ if (orderForm) {
       giftBox: giftBoxOn(),
       coolerBag: coolerOn(),
       news: !!(newsBox && newsBox.checked && newsOpt && !newsOpt.hidden),
+      src: jSource(),
     };
+    jStep("pay");
     setCheckoutError("");
     setBusy(true);
     try {
