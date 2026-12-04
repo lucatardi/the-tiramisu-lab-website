@@ -732,6 +732,7 @@ if (orderForm) {
           cutlery: !!(cutleryBox && cutleryBox.checked),
           giftBox: !!(giftBoxBox && giftBoxBox.checked),
           coolerBag: !!(coolerBox && coolerBox.checked),
+          news: !!(newsBox && newsBox.checked),
         })
       );
     } catch (e) {
@@ -756,6 +757,7 @@ if (orderForm) {
     if (s.cutlery && cutleryBox) cutleryBox.checked = true;
     if (s.giftBox && giftBoxBox) giftBoxBox.checked = true;
     if (s.coolerBag && coolerBox) coolerBox.checked = true;
+    if (s.news && newsBox) newsBox.checked = true;
     if (s.name && firstNameInput) firstNameInput.value = s.name;
     if (s.cc && phoneCC) phoneCC.value = s.cc;
     if (s.phone && phoneInput) phoneInput.value = s.phone;
@@ -792,6 +794,18 @@ if (orderForm) {
       phoneInput.value = c.phone;
       if (phoneCC && c.cc) phoneCC.value = c.cc;
     }
+  }
+
+  /* Lab Notes (the monthly email): one small tick line. Hidden on a device
+     that already ticked it — the thank-you page sets the flag once the order
+     is paid, and clears it if they have since unsubscribed. */
+  const NEWS_KEY = "tl_news_v1";
+  const newsOpt = document.getElementById("newsOpt");
+  const newsBox = document.getElementById("news");
+  try {
+    if (newsOpt && localStorage.getItem(NEWS_KEY) === "1") newsOpt.hidden = true;
+  } catch (e) {
+    /* storage disabled — the line just stays */
   }
 
   /* Bring back any order saved just before a Stripe redirect. Must run before
@@ -1147,6 +1161,7 @@ if (orderForm) {
       cutlery: cutleryOn(),
       giftBox: giftBoxOn(),
       coolerBag: coolerOn(),
+      news: !!(newsBox && newsBox.checked && newsOpt && !newsOpt.hidden),
     };
     setCheckoutError("");
     setBusy(true);
@@ -1451,6 +1466,12 @@ if (orderForm) {
       if (tyMaps && data.maps) {
         tyMaps.href = data.maps;
         tyMaps.hidden = false;
+      }
+      try {
+        if (data.news) localStorage.setItem("tl_news_v1", "1");
+        else localStorage.removeItem("tl_news_v1");
+      } catch (e) {
+        /* storage disabled */
       }
       /* What happens next. A fridge order has its own steps; a returning
          customer (data.returning) knows them, so gets one line instead. */

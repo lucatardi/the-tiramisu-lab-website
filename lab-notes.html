@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Tiramisu Lab Notes</title>
+  <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml" />
+  <meta name="robots" content="noindex" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css?v=165" />
+  <style>
+    .ln{max-width:420px;margin:2.4rem auto 3rem;text-align:center}
+    .ln [hidden]{display:none}
+    .ln h1{margin:0 0 .5rem;font-size:1.55rem}
+    .ln h1 i{color:var(--caramel)}
+    .ln p{margin:0 0 1.2rem;color:var(--muted)}
+    .ln .btn{margin:0}
+    .ln-back{display:inline-block;margin:1.1rem 0 0;font-weight:700;color:var(--espresso);text-decoration:underline;text-underline-offset:4px}
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="The Tiramisu Lab — home">
+        <img class="brand-logo" src="images/logo.png" alt="The Tiramisu Lab" width="52" height="52" />
+      </a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="ln">
+      <h1>The Tiramisu Lab <i>Notes</i></h1>
+
+      <div id="lnAsk">
+        <p>Stop the monthly email?</p>
+        <button type="button" class="btn btn-primary" id="lnOff">Unsubscribe</button>
+      </div>
+
+      <div id="lnDone" hidden>
+        <p>Done. No more Notes from us.</p>
+        <a class="ln-back" href="index.html">Back to the site</a>
+      </div>
+
+      <div id="lnErr" hidden>
+        <p>That didn’t work. Try again in a minute.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* The Tiramisu Lab Notes, the monthly email: this page is where its "Unsubscribe" link
+   lands. The token after ?t= says who; one tap takes them off the list. */
+(function () {
+  var API = "https://tiramisu-lab.thetiramisulab.workers.dev";
+  var t = (new URLSearchParams(location.search).get("t") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 64);
+  var $ = function (id) { return document.getElementById(id); };
+  $("lnOff").addEventListener("click", function () {
+    var b = this;
+    b.disabled = true;
+    fetch(API + "/news/off", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: t }) })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function () {
+        try { localStorage.removeItem("tl_news_v1"); } catch (e) {}
+        $("lnAsk").hidden = true; $("lnErr").hidden = true; $("lnDone").hidden = false;
+      })
+      .catch(function () { b.disabled = false; $("lnErr").hidden = false; });
+  });
+})();
+</script>
+</body>
+</html>
