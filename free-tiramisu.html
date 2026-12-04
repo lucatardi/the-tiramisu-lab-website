@@ -22,9 +22,10 @@
     .fc{max-width:440px;margin:1.2rem auto 2.6rem;text-align:center}
     .fc [hidden]{display:none}
     .fc-img{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:18px;box-shadow:0 14px 34px rgba(42,21,5,.22);background:#3A1E0A}
-    .fc-btns{display:flex;gap:.6rem;margin:1.1rem 0 0}
-    .fc-btns .btn{flex:1;margin:0;padding-left:.6rem;padding-right:.6rem;justify-content:center;text-align:center}
-    .fc .btn-ghost{background:transparent;color:#2A1505;box-shadow:inset 0 0 0 2px rgba(42,21,5,.25)}
+    .fc-btns{display:flex;flex-direction:column;align-items:center;margin:1.1rem 0 0}
+    .fc-btns .btn{width:100%;margin:0;justify-content:center;text-align:center}
+    .fc-plus{margin:.7rem 0 0;font-size:.95rem;color:#7A6553;text-wrap:balance}
+    .fc-self{display:inline-block;margin:1rem 0 0;padding:.3rem .6rem;font-weight:700;color:#2A1505;text-decoration:underline;text-underline-offset:4px}
     .fc-gift{margin:1.1rem 0 0}
     .fc-gift .btn{width:100%;margin:0;justify-content:center;text-align:center}
     /* Writing on the card: text fields that sit exactly where the words go. */
@@ -70,8 +71,9 @@
         </div>
         <div id="fcLive">
           <div class="fc-btns">
-            <button type="button" class="btn btn-primary" id="fcGive">Give it to someone</button>
-            <a class="btn btn-ghost" href="order.html">Use it myself</a>
+            <button type="button" class="btn btn-primary" id="fcGive">Treat someone 🤎</button>
+            <p class="fc-plus" id="fcPlus" hidden>If it’s their first order, you get +2 on your tiramisu card</p>
+            <a class="fc-self" href="order.html">Use it myself</a>
           </div>
           <div class="fc-gift" id="fcGift" hidden>
             <div class="fc-pick" id="fcPick" hidden>
@@ -315,6 +317,7 @@
     $("fcCard").hidden = !ok; $("fcBad").hidden = ok;
     if (!ok) return;
     $("fcLive").hidden = used; $("fcUsed").hidden = !used;
+    $("fcPlus").hidden = ours; // the thank-you is for a card earned with a full tiramisu card
     $("fcPick").hidden = !(season || design === "xmas"); pick();
     var img = new Image();
     img.onload = function () { logo = img; draw(); };
