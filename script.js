@@ -1589,3 +1589,21 @@ if (orderForm) {
 document.querySelectorAll("[data-new-until]").forEach((el) => {
   if (new Date().toISOString().slice(0, 10) > el.dataset.newUntil) el.remove();
 });
+
+/* Flavour page "Back": back to the page they came from. A page opened in its own
+   tab (Full info on the order page) closes; anything else (a label QR, a shared
+   link) goes to the home page. */
+document.querySelectorAll("[data-back]").forEach((a) => {
+  a.addEventListener("click", (e) => {
+    let fromSite = false;
+    try {
+      const r = new URL(document.referrer);
+      fromSite = r.origin === location.origin && r.pathname.indexOf("/i/") !== 0;
+    } catch (_) {}
+    if (!fromSite) return;
+    e.preventDefault();
+    if (history.length > 1) return history.back();
+    window.close();
+    setTimeout(() => { location.href = a.href; }, 250);
+  });
+});
