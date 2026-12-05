@@ -653,7 +653,7 @@ if (orderForm) {
       if (bare(r.host) === bare(location.host)) {
         const pg = r.pathname.replace(/\.html$/, "").replace(/\/+$/, "");
         if (pg === "" || pg === "/index") return "home";
-        if (/^\/(classic|pistachio|biscoff|nutella|kitkat|ingredients)$/.test(pg) || pg.indexOf("/i/") === 0) return "flavour";
+        if (/^\/(classic|pistachio|biscoff|nutella|kitkat|oreo|ingredients)$/.test(pg) || pg.indexOf("/i/") === 0) return "flavour";
         if (pg.indexOf("/free-tiramisu") === 0) return "card";
         return "site";
       }
