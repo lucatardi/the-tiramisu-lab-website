@@ -14,35 +14,56 @@
   <link rel="stylesheet" href="styles.css?v=169" />
   <style>
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-    .num{--sheet:#FFFDF8;--tan:#F4E7CF;--hair:rgba(122,101,83,.20);
-      --classic:#6F4A2F;--pist:#7E9B4F;--biscoff:#D19A56;--nutella:#3E2A20;--kitkat:#B5121B;--oreo:#1D4E9E;
-      max-width:640px;margin:0 auto;padding:2.2rem 1.1rem 1rem}
-    .num-serif{font-family:"Fraunces",Georgia,"Times New Roman",serif}
-
-    .num-hero{background:var(--espresso);color:var(--cream);border-radius:20px;
-      padding:2.2rem 1.6rem 1.9rem;text-align:center;overflow:hidden}
-    .num-eyebrow{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
-      font-weight:500;margin:0 0 .5rem}
-    .num-big{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(4.4rem,20vw,7rem);
-      line-height:.92;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:.1rem 0}
-    .num-bigsub{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:1.35rem;margin:.1rem 0 1.1rem;opacity:.96}
-    .num-equiv{position:relative;overflow:hidden;min-height:4.2rem;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.4;padding:.75rem 1rem;
-      background:rgba(232,200,136,.12);border:1px solid rgba(232,200,136,.35);border-radius:12px;font-size:.98rem}
-    .num-equiv b{color:var(--gold);font-weight:500}
-    .num-eqbar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold);opacity:.85}
-
-
-    .num-podium{display:flex;align-items:flex-end;justify-content:center;gap:.7rem;height:245px;padding-top:1.4rem;margin-top:2rem}
-    .num-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:70px}
-    .num-medal{font-size:1.15rem;line-height:1;height:1.35rem;margin-bottom:.3rem}
-    .num-barv{width:100%;border-radius:9px 9px 0 0;display:flex;align-items:flex-start;justify-content:center;color:var(--cream);font-size:.82rem;font-weight:600;padding-top:.4rem;height:0;transition:height 1.1s cubic-bezier(.22,1,.36,1)}
-    .num-lab{font-size:.8rem;margin-top:.5rem;text-align:center;line-height:1.25}
-    .num-lab b{font-weight:500;display:block;color:var(--espresso)}
-    .num-lab span{color:var(--muted);font-variant-numeric:tabular-nums}
-
-
-
-    @media (prefers-reduced-motion:reduce){.num-barv{transition:none}}
+    .pt{--Classic:#9A6A45;--Pistachio:#8FAF5C;--Biscoff:#DBA862;--Nutella:#5E3620;--KitKat:#C9252D;--Oreo:#3F74C9}
+    .pt-hero{background:var(--espresso);color:var(--cream);text-align:center;padding:2.1rem 1.2rem 1.2rem}
+    .pt-eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:500;margin:0 0 .3rem}
+    .pt-num{font-family:var(--serif);font-weight:600;font-size:clamp(4.6rem,24vw,7.6rem);line-height:.92;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .pt-sub{font-family:var(--serif);font-style:italic;font-weight:900;font-size:1.25rem;color:var(--gold);margin:.35rem 0 0}
+    .pt-stage{display:flex;flex-direction:column;align-items:center;gap:1.25rem;max-width:420px;margin:1.6rem auto 0}
+    .pt-pot{width:min(68%,250px);flex:none;height:auto;overflow:visible}
+    .pt-fill{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.5s cubic-bezier(.22,1,.36,1)}
+    .pt-on .pt-fill{transform:scaleY(1)}
+    .pt-key{list-style:none;margin:0;padding:0;width:100%;text-align:left;display:grid;grid-template-rows:repeat(3,auto);
+      grid-auto-flow:column;grid-auto-columns:1fr;column-gap:1.5rem}
+    .pt-key li{display:flex;align-items:baseline;gap:.45rem;padding:.42rem 0;border-top:1px solid rgba(244,233,216,.12)}
+    .pt-key li:nth-child(3n+1){border-top:0}
+    .pt-key i{width:.62rem;height:.62rem;border-radius:50%;flex:none;transform:translateY(-.04em);box-shadow:0 0 0 1.5px rgba(244,233,216,.35)}
+    .pt-key b{font-weight:500;flex:1;font-size:.93rem}
+    .pt-key span{font-variant-numeric:tabular-nums;font-weight:700;font-size:.93rem}
+    .pt-key em{font-style:normal;color:rgba(244,233,216,.55);font-size:.74rem;width:2.05rem;text-align:right;font-variant-numeric:tabular-nums}
+    .pt-drip{line-height:0;background:linear-gradient(var(--espresso) 0 4px,var(--cream) 4px);margin-top:-1px}
+    .pt-drip svg{width:100%;height:30px;display:block}
+    .pt-facts{background:var(--cream);padding:1.2rem 1.1rem 2.8rem}
+    .pt-eyebrow2{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--caramel-dk);font-weight:700;text-align:center;margin:0 0 1rem}
+    .pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;max-width:460px;margin:0 auto}
+    .pt-tile{position:relative;overflow:hidden;border-radius:18px;padding:1rem 1rem 1.05rem;background:var(--white);box-shadow:var(--shadow-sm);
+      display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+    .pt-tile .n{font-family:var(--serif);font-weight:600;font-size:2.05rem;line-height:1;color:var(--espresso);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    .pt-tile .n small{font-size:.55em;font-weight:600;letter-spacing:0;margin-left:.12em}
+    .pt-tile .l{font-weight:700;color:var(--espresso);margin-top:.22rem;font-size:.98rem}
+    .pt-tile .s{color:var(--muted);font-size:.82rem;margin-top:.2rem;line-height:1.35}
+    .pt-tile.wide{grid-column:1/-1;background:var(--mascarpone);box-shadow:none;min-height:0;padding:1.15rem 1.2rem 1.2rem}
+    .pt-tile.wide .n{font-size:3.3rem}
+    .pt-tile.dark{background:var(--espresso);box-shadow:none}
+    .pt-tile.dark .n{color:var(--gold)}
+    .pt-tile.dark .l{color:var(--cream)}
+    .pt-tile.dark .s{color:rgba(244,233,216,.62)}
+    @media (min-width:760px){
+      .pt-hero{padding:3rem 1.5rem 2rem}
+      .pt-stage{flex-direction:row;justify-content:center;gap:3.2rem;max-width:720px;margin-top:2.2rem}
+      .pt-pot{width:310px}
+      .pt-key{display:block;width:auto;flex:none;min-width:240px}
+      .pt-key li:nth-child(3n+1){border-top:1px solid rgba(244,233,216,.12)}
+      .pt-key li:first-child{border-top:0}
+      .pt-key b,.pt-key span{font-size:1.05rem}
+      .pt-key em{width:2.6rem}
+      .pt-drip svg{height:46px}
+      .pt-facts{padding:1.6rem 1.5rem 3.4rem}
+      .pt-grid{max-width:1040px;grid-template-columns:repeat(5,1fr);gap:.9rem}
+      .pt-tile,.pt-tile.wide{grid-column:auto;padding:1.3rem 1.2rem 1.35rem}
+      .pt-tile .n,.pt-tile.wide .n{font-size:2.3rem}
+    }
+    @media (prefers-reduced-motion:reduce){.pt-fill{transition:none;transform:none}}
   </style>
 </head>
 <body>
@@ -83,18 +104,25 @@
     </div>
   </header>
 
-  <main class="num">
+  <main class="pt">
     <h1 class="sr-only">Tiramisu by the numbers</h1>
-
-    <section class="num-hero">
-      <p class="num-eyebrow">Made with love, counted with pride</p>
-      <div class="num-big" id="numTotal">0</div>
-      <p class="num-bigsub">tiramisu made &amp; counting</p>
-      <div class="num-equiv" id="numEquiv"><span id="numEqText">Warming up the moka pot…</span><div class="num-eqbar" id="numEqBar"></div></div>
+    <section class="pt-hero">
+      <p class="pt-eyebrow" id="ptSince"></p>
+      <div class="pt-num" id="ptTotal">0</div>
+      <p class="pt-sub">tiramisu made &amp; counting</p>
+      <div class="pt-stage" id="ptStage">
+        <svg class="pt-pot" viewBox="0 0 260 196" role="img" aria-label="A pot filled in layers, one per flavour">
+          <defs><clipPath id="ptCup"><path d="M16,26 H244 L227,170 Q225,186 209,186 H51 Q35,186 33,170 Z"/></clipPath></defs>
+          <path d="M16,26 H244 L227,170 Q225,186 209,186 H51 Q35,186 33,170 Z" fill="rgba(244,233,216,.06)"/>
+          <g clip-path="url(#ptCup)"><g class="pt-fill" id="ptLayers"></g></g>
+          <path d="M16,26 H244 L227,170 Q225,186 209,186 H51 Q35,186 33,170 Z" fill="none" stroke="#F4E9D8" stroke-width="3.2" stroke-linejoin="round"/>
+          <rect x="5" y="13" width="250" height="15" rx="7.5" fill="#F4E9D8"/>
+        </svg>
+        <ul class="pt-key" id="ptKey"></ul>
+      </div>
     </section>
-
-    <div id="numFlavours"></div>
-
+    <div class="pt-drip"><svg viewBox="0 0 1200 74" preserveAspectRatio="none" aria-hidden="true"><path fill="#2A1505" d="M0,0 H1200 V26 C1150,26 1150,58 1105,58 C1062,58 1058,30 1015,30 C960,30 958,66 908,66 C860,66 858,30 812,30 C775,30 772,50 738,50 C704,50 700,28 662,28 C610,28 606,60 556,60 C510,60 508,30 462,30 C420,30 418,46 384,46 C350,46 346,28 306,28 C255,28 252,64 202,64 C156,64 152,30 108,30 C70,30 66,52 34,52 C10,52 8,30 0,30 Z"/></svg></div>
+    <section class="pt-facts"><p class="pt-eyebrow2">What went in</p><div class="pt-grid" id="ptFacts"></div></section>
   </main>
 
   <footer class="site-footer sec-drift" id="visit">
@@ -147,76 +175,66 @@
 
   <script>
     var API = "https://tiramisu-lab.thetiramisulab.workers.dev";
-    var SEED = { total:341, byType:{Classic:165,Pistachio:72,Biscoff:60,Nutella:44}, since:"August 2026" };
+    var SEED = { total:860, byType:{Classic:458,Pistachio:176,Biscoff:118,Nutella:87,KitKat:19,Oreo:2}, since:"August 2026" };
     var EGGS_PER=35/20, ESPRESSO_PER=10/20, SAVOIARDI_PER=2, POT_H_CM=7, PENGUIN_M=1.2;
     var HEN_YEAR=320, SAVOIARDO_CM=11, POOL_M=50, COCOA_M2=Math.PI*0.049*0.049;
-    var META = {
-      Classic:  {color:"var(--classic)", quip:"the timeless original"},
-      Pistachio:{color:"var(--pist)",    quip:"the flashy one"},
-      Biscoff:  {color:"var(--biscoff)", quip:"the caramel charmer"},
-      Nutella:  {color:"var(--nutella)", quip:"the cult favourite"},
-      KitKat:   {color:"var(--kitkat)", quip:"the crunchy one"},
-      Oreo:     {color:"var(--oreo)", quip:"the new one"}
-    };
+    var COLORS = {Classic:"#9A6A45",Pistachio:"#8FAF5C",Biscoff:"#DBA862",Nutella:"#5E3620",KitKat:"#C9252D",Oreo:"#3F74C9"};
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
     function fmt(n){ return Math.round(n).toLocaleString("en-IE"); }
+    function pct(n,total){ var p = total ? n/total*100 : 0; return p>0 && p<1 ? "<1%" : Math.round(p)+"%"; }
 
-    function countUp(el, target, suffix){
+    function countUp(el, target){
       if(!el) return;
-      if(reduce){ el.textContent = fmt(target)+(suffix||""); return; }
+      if(reduce){ el.textContent = fmt(target); return; }
       var dur=1400, t0=null, done=false;
-      function finish(){ if(done)return; done=true; el.textContent = fmt(target)+(suffix||""); }
+      function finish(){ if(done)return; done=true; el.textContent = fmt(target); }
       function step(ts){ if(done)return; if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1); var e=1-Math.pow(1-p,3);
-        el.textContent = fmt(target*e)+(suffix||""); if(p<1) requestAnimationFrame(step); else finish(); }
+        el.textContent = fmt(target*e); if(p<1) requestAnimationFrame(step); else finish(); }
       requestAnimationFrame(step);
       setTimeout(finish, dur+500);
     }
 
     function render(data){
       var byType = data.byType || {};
-      var flavs = Object.keys(byType).map(function(k){
-        return { name:k, n:byType[k], color:(META[k]||{}).color||"var(--classic)", quip:(META[k]||{}).quip||"" };
+      var fl = Object.keys(byType).filter(function(k){ return byType[k] > 0; }).map(function(k){
+        return { name:k, n:byType[k], color:COLORS[k]||"#C9B79C" };
       }).sort(function(a,b){ return b.n - a.n; });
-      var total = flavs.reduce(function(a,f){ return a+f.n; }, 0);
-      var top = flavs.length ? flavs[0].n : 1;
+      var total = fl.reduce(function(a,f){ return a+f.n; }, 0);
 
-      countUp(document.getElementById("numTotal"), total);
+      document.getElementById("ptSince").textContent = "Since " + (data.since || SEED.since);
+      countUp(document.getElementById("ptTotal"), total);
 
-      var wrap = document.getElementById("numFlavours");
-      wrap.className = "num-podium";
-      var medals = ["🥇","🥈","🥉"];
-      wrap.innerHTML = flavs.map(function(f, i){
-        var p = total ? Math.round(f.n/total*100) : 0;
-        var h = Math.round((top ? f.n/top : 0)*145)+16;
-        return '<div class="num-col">'
-          + '<div class="num-medal">'+(medals[i]||"")+'</div>'
-          + '<div class="num-barv" data-h="'+h+'" style="background:'+f.color+'">'+f.n+'</div>'
-          + '<div class="num-lab"><b>'+f.name+'</b><span>'+p+'%</span></div></div>';
-      }).join("");
-      wrap.querySelectorAll(".num-barv").forEach(function(b, i){
-        var h = b.getAttribute("data-h")+"px";
-        if(reduce){ b.style.height=h; } else { setTimeout(function(){ b.style.height=h; }, 260+i*90); }
+      /* The pot: one layer per flavour, biggest at the bottom, cocoa on top; the thin cream lines are the mascarpone */
+      var TOP=44, BOT=186, W=260, H=BOT-TOP, MIN=5, COCOA=7;
+      var hs = fl.map(function(f){ return Math.max(total ? f.n/total*(H-COCOA) : 0, MIN); });
+      var sum = hs.reduce(function(a,b){ return a+b; }, 0) || 1, k = (H-COCOA)/sum, y = BOT, svg = "";
+      fl.forEach(function(f,i){
+        var h = hs[i]*k; y -= h;
+        svg += '<rect x="0" y="'+y.toFixed(1)+'" width="'+W+'" height="'+(h+0.6).toFixed(1)+'" fill="'+f.color+'"/>';
+        if(i) svg += '<rect x="0" y="'+(y+h-1).toFixed(1)+'" width="'+W+'" height="2" fill="#F4E9D8" opacity=".9"/>';
       });
+      svg += '<rect x="0" y="'+(y-COCOA).toFixed(1)+'" width="'+W+'" height="'+(COCOA+0.6)+'" fill="#3D1F08"/>';
+      svg += '<rect x="0" y="'+(y-1).toFixed(1)+'" width="'+W+'" height="2" fill="#F4E9D8" opacity=".9"/>';
+      document.getElementById("ptLayers").innerHTML = svg;
 
-      var eggs=Math.round(total*EGGS_PER), espr=Math.round(total*ESPRESSO_PER), lady=total*SAVOIARDI_PER;
-      var EQUIV = [
-        '<b>'+eggs+' eggs</b> cracked — '+Math.round(eggs/HEN_YEAR)+' hens’ full year of laying 🐔',
-        '<b>'+espr+' espressos</b> pulled — the moka never sleeps ☕',
-        '<b>'+lady+' savoiardi</b> dunked — '+(lady*SAVOIARDO_CM/100/POOL_M).toFixed(1)+'× the length of an Olympic pool 🏊',
-        '<b>'+(total*COCOA_M2).toFixed(1)+' m² of cocoa</b> dusted on top — about a double bed’s surface 🛏️',
-        '<b>'+(total*POT_H_CM/100).toFixed(1)+' m</b> of pots stacked — as tall as '+Math.round(total*POT_H_CM/100/PENGUIN_M)+' emperor penguins 🐧'
+      document.getElementById("ptKey").innerHTML = fl.map(function(f){
+        return '<li><i style="background:'+f.color+'"></i><b>'+f.name+'</b><span>'+fmt(f.n)+'</span><em>'+pct(f.n,total)+'</em></li>';
+      }).join("");
+
+      var eggs=Math.round(total*EGGS_PER), espr=Math.round(total*ESPRESSO_PER), lady=Math.round(total*SAVOIARDI_PER);
+      var FACTS = [
+        { c:"wide", n:fmt(eggs), l:"eggs", s:Math.round(eggs/HEN_YEAR)+" hens’ full year of laying" },
+        { c:"dark", n:fmt(espr), l:"espressos", s:"the moka never sleeps" },
+        { c:"", n:fmt(lady), l:"savoiardi", s:(lady*SAVOIARDO_CM/100/POOL_M).toFixed(1)+"× an Olympic pool, end to end" },
+        { c:"", n:(total*COCOA_M2).toFixed(1)+"<small>m²</small>", l:"of cocoa", s:"about a double bed" },
+        { c:"", n:fmt(total*POT_H_CM/100)+"<small>m</small>", l:"of pots, stacked", s:"as tall as "+Math.round(total*POT_H_CM/100/PENGUIN_M)+" emperor penguins" }
       ];
-      var eqText = document.getElementById("numEqText"), eqBar = document.getElementById("numEqBar"), i = 0, EQ_MS = 4940;
-      function showEq(){
-        eqText.innerHTML = EQUIV[i%EQUIV.length]; i++;
-        if(eqBar && !reduce){
-          eqBar.style.transition = "none"; eqBar.style.width = "0%";
-          void eqBar.offsetWidth;
-          eqBar.style.transition = "width "+EQ_MS+"ms linear"; eqBar.style.width = "100%";
-        }
-      }
-      showEq();
-      if(!reduce && !window.__numEqTimer) window.__numEqTimer = setInterval(showEq, EQ_MS);
+      document.getElementById("ptFacts").innerHTML = FACTS.map(function(x){
+        return '<div class="pt-tile '+x.c+'"><div class="n">'+x.n+'</div><div class="l">'+x.l+'</div><div class="s">'+x.s+'</div></div>';
+      }).join("");
+
+      var stage = document.getElementById("ptStage");
+      if(reduce) stage.classList.add("pt-on"); else setTimeout(function(){ stage.classList.add("pt-on"); }, 300);
     }
 
     fetch(API + "/stats", { cache:"no-store" })
