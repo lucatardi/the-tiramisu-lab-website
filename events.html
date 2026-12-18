@@ -45,6 +45,8 @@
     .ev-pills button{grid-column:span 2;font:inherit;font-weight:700;font-size:.98rem;padding:.7rem 0;border:1.5px solid var(--line);border-radius:999px;background:var(--white);color:var(--cocoa);cursor:pointer}
     .ev-pills button:nth-child(n+4),.ev-pills.two button{grid-column:span 3}
     .ev-pills button.on{background:var(--cocoa);border-color:var(--cocoa);color:var(--cream)}
+    .ev-small{margin:.7rem 0 0;font-size:.85rem;color:var(--muted)}
+    .ev-small a{color:var(--cocoa);font-weight:700}
     textarea.ev-msg{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;font:inherit;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:10px;background:var(--white);color:var(--cocoa)}
     textarea.ev-msg:focus{border-color:var(--caramel);outline:none;box-shadow:0 0 0 3px rgba(201,138,75,.18)}
     .ev-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -139,7 +141,8 @@
 
       <fieldset>
         <legend>How many guests?</legend>
-        <div class="ev-pills" id="evGuests"><button type="button">10–20</button><button type="button">20–50</button><button type="button">50–100</button><button type="button">100–200</button><button type="button">200+</button></div>
+        <div class="ev-pills" id="evGuests"><button type="button">50–100</button><button type="button">100–200</button><button type="button">200+</button></div>
+        <p class="ev-small">Fewer than 50? <a href="order.html">Order online</a></p>
       </fieldset>
 
       <fieldset>
