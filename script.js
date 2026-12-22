@@ -190,7 +190,8 @@ if (orderForm) {
      Mobile date/time pickers ignore min/max, so we validate on change too. */
   const SLOTS = {
     daytime: {
-      label: "Daytime", times: ["09:00", "13:30", "18:00"], human: "9am, 1:30pm or 6pm",
+      /* 1:30pm and 6:20pm from 1 January 2027; 9am, 1:30pm and 6pm before. */
+      label: "Daytime", times: ["13:30", "18:20"], times2026: ["09:00", "13:30", "18:00"], human: "1:30pm or 6:20pm",
       where: "St Stephen’s Green, D2",
     },
     evening: {
@@ -414,15 +415,15 @@ if (orderForm) {
     const ampm = h < 12 ? "am" : "pm";
     return m === 0 ? `${h12}${ampm}` : `${h12}:${String(m).padStart(2, "0")}${ampm}`;
   };
-  const slotTimes = (slot) =>
-    (slot.times || []).map((v) => ({ value: v, label: toLabel(toMinutes(v)) }));
+  const slotTimes = (slot, iso) =>
+    ((iso && iso < "2027-01-01" && slot.times2026) || slot.times || []).map((v) => ({ value: v, label: toLabel(toMinutes(v)) }));
   /* The times a pick-up point offers on a day: on a home day Clongriffin takes
      the daytime times as well and St Stephen's Green has none. */
   const slotTimesOn = (slot, iso) =>
     !isHomeDay(iso)
-      ? slotTimes(slot)
+      ? slotTimes(slot, iso)
       : slot === SLOTS.evening
-      ? slotTimes(SLOTS.daytime).concat(slotTimes(SLOTS.evening))
+      ? slotTimes(SLOTS.daytime, iso).concat(slotTimes(SLOTS.evening, iso))
       : [];
 
   const selectedTime = () => {
@@ -974,6 +975,8 @@ if (orderForm) {
 
   /* For the page layout script: is this time closed on that day? */
   orderForm.slotClosed = (iso, label, slot) => isSlotClosed(iso, label) || (slot === "daytime" && isHomeDay(iso));
+  /* A place's own times on a day, for the preview in the card that isn't chosen. */
+  orderForm.slotLabels = (slot, iso) => (SLOTS[slot] ? slotTimes(SLOTS[slot], iso).map((t) => t.label) : []);
 
   orderForm.validateCollection = () => {
     const okDate = validateDate(true);
@@ -1383,6 +1386,17 @@ if (orderForm) {
         card.querySelector(".slot-times").appendChild(timeField);
       if (prev) {
         prev.hidden = on;
+        /* The preview follows the chosen day (the times changed on 1 Jan 2027). */
+        const labels = form.slotLabels ? form.slotLabels(card.querySelector('input[name="slot"]').value, dateInput.value) : [];
+        if (labels.length && labels.join("|") !== Array.from(prev.querySelectorAll("[data-t]"), (t) => t.dataset.t).join("|")) {
+          prev.textContent = "";
+          labels.forEach((l) => {
+            const sp = document.createElement("span");
+            sp.dataset.t = l;
+            sp.textContent = l;
+            prev.appendChild(sp);
+          });
+        }
         /* Grey the preview times that are closed on the chosen day. */
         prev.querySelectorAll("[data-t]").forEach((t) =>
           t.classList.toggle(
@@ -1520,13 +1534,35 @@ if (orderForm) {
         tyCoolerRow.hidden = false;
         setText("tyCooler", `🧊 ${data.coolerBags} cooler bag${data.coolerBags === 1 ? "" : "s"}`);
       }
-      /* Loyalty card progress / a free-Classic code just earned (when the order
-         has already been logged by the time this page loads). */
-      const tyLoyalty = document.getElementById("tyLoyalty");
-      if (tyLoyalty && Array.isArray(data.loyalty) && data.loyalty.length) {
-        tyLoyalty.textContent = data.loyalty.join(" ");
-        tyLoyalty.hidden = false;
-      }
+      /* This order filled a tiramisu card: show the free Classic card. The
+         order may not be logged yet when the page loads, so look once more. */
+      const showCards = (d) => {
+        const el = document.getElementById("tyLoyalty");
+        if (!el || !Array.isArray(d.cards) || !d.cards.length) return;
+        el.textContent = "⭐ This order completes your tiramisu card. You’ve earned a free Classic.";
+        d.cards.forEach((c) => {
+          if (!/^https:\/\/(www\.)?thetiramisulab\.ie\/free-tiramisu/.test(String(c.url || ""))) return;
+          const a = document.createElement("a");
+          a.className = "btn btn-primary ty-card-link";
+          a.href = c.url;
+          a.textContent = "Your free tiramisu card";
+          el.appendChild(document.createElement("br"));
+          el.appendChild(a);
+        });
+        el.hidden = false;
+      };
+      showCards(data);
+      if (!data.saved)
+        setTimeout(() => {
+          fetch(CHECKOUT_API + "/session?id=" + encodeURIComponent(sessionId), { cache: "no-store" })
+            .then((r) => r.json())
+            .then((d) => {
+              if (!d || !d.paid) return;
+              if (d.orderId) setText("tyOrderId", "#" + d.orderId);
+              showCards(d);
+            })
+            .catch(() => {});
+        }, 5000);
       setText(
         "tyTotal",
         data.total != null ? "€" + Number(data.total).toFixed(2) : "—"
