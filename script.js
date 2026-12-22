@@ -195,7 +195,8 @@ if (orderForm) {
       where: "St Stephen’s Green, D2",
     },
     evening: {
-      label: "Evening", times: ["21:00", "22:00"], human: "9pm or 10pm",
+      /* 8pm and 10pm from 1 January 2027; 9pm and 10pm before. */
+      label: "Evening", times: ["20:00", "22:00"], times2026: ["21:00", "22:00"], human: "8pm or 10pm",
       where: "Clongriffin, D13",
     },
   };
