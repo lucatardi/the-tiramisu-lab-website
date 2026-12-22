@@ -79,9 +79,9 @@ if (orderForm) {
   const money = (n) => CURRENCY + n.toFixed(2);
 
   /* Two sizes per flavour, chosen by the card's toggle. 230 ml = 1 portion,
-     1 L = 3 (drives capacity + recipe). The 1 L pot costs 4× and comes with
+     1 L = 4 places (capacity and the order limit; it was 3 from 2 Nov to 22 Dec 2026). The 1 L pot costs 4× and comes with
      5 cutlery sets. Size lives on the card's data-size ("single" | "large"). */
-  const LARGE_PORTIONS = 3;
+  const LARGE_PORTIONS = 4;
   const CUTLERY_SETS_LARGE = 5;
   const SERVES = {
     single: "",
@@ -163,13 +163,13 @@ if (orderForm) {
      day's remaining or the per-order max). Drives the cap explanation. */
   let blockedAdd = false;
 
-  /* Most we'll take in one order, in portion-equivalents (a 1 L pot = 3) —
+  /* Most we'll take in one order, in portion-equivalents (a 1 L pot = 4) —
      bigger jobs go through WhatsApp. */
   const MAX_ORDER = 25;
   /* Physical pots in the cart (optionally ignoring one input being edited). */
   const cartQty = (except) =>
     products.reduce((s, p) => s + (p.input === except ? 0 : qtyOf(p)), 0);
-  /* Portion-equivalents — a 1 L pot counts as 3. Capacity + the per-order cap
+  /* Portion-equivalents — a 1 L pot counts as 4. Capacity + the per-order cap
      are measured in PE, so a large pot eats three of the day's slots. */
   const cartUnits = (except) =>
     products.reduce(
@@ -986,7 +986,7 @@ if (orderForm) {
   };
 
   /* Quantity steppers. Room is measured in PE, so one more of a flavour is only
-     addable when its portions (1 for a single, 3 for a 1 L) fit what's left. */
+     addable when its portions (1 for a single, 4 for a 1 L) fit what's left. */
   document.querySelectorAll("[data-qty]").forEach((qty) => {
     const input = qty.querySelector("input");
     const prod = products.find((pr) => pr.input === input);
